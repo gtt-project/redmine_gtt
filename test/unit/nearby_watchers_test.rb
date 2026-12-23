@@ -98,6 +98,15 @@ class NearbyWatchersTest < GttTest
 
   private
 
+  test 'a database error while subscribing does not affect the issue' do
+    RedmineGtt::NearbyWatchers.stubs(:subscribe).with do |_issue|
+      Issue.connection.execute 'SELECT no_such_column FROM issues'
+    end
+
+    issue = create_issue_with_geom!(1, NEAR_TOKYO)
+    assert Issue.find(issue.id).geom
+  end
+
   def create_issue_with_geom!(project_id, coordinates)
     project = Project.find(project_id)
     issue = Issue.new(

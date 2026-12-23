@@ -52,6 +52,11 @@ module RedmineGtt
           }
           format.any { super }
         end
+      rescue ActiveRecord::StatementInvalid
+        raise if params[:contains].blank?
+
+        # PostGIS could not read the WKT given in the contains parameter
+        render_api_errors "contains #{l('activerecord.errors.messages.invalid')}"
       end
 
       def show
@@ -74,7 +79,7 @@ module RedmineGtt
 
       def update_gtt_configuration
         if request.put? and User.current.allowed_to?(:manage_gtt_settings, @project)
-          @form = GttConfiguration.from_params(params[:gtt_configuration])
+          @form = GttConfiguration.from_params(params.require(:gtt_configuration))
           @form.project = @project
 
           if @form.valid?

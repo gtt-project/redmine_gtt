@@ -7,6 +7,9 @@ module RedmineGtt
       def self.prepended(base)
         base.extend ClassMethods
         base.class_eval do
+          validate :gtt_validate_geojson_input
+          before_update :ignore_small_geom_change, if: :geom_changed?
+
           # if this wouldnt break count, this would be really nice:
           #default_scope ->{ select "#{table_name}.*, ST_AsGeoJson(#{table_name}.geom) as geojson" }
           scope :geojson, ->(include_properties: false){
@@ -85,14 +88,31 @@ module RedmineGtt
         end
       end
 
-      # sets the geojson attribute for reading / writing to the DB
+      # Sets the geojson attribute for reading / writing to the DB.
+      #
+      # Input that cannot be read as a GeoJSON Feature leaves the stored
+      # geometry alone and makes the record invalid, so that it surfaces as a
+      # validation error instead of an exception.
       def geojson=(geometry)
+        @gtt_geojson_invalid = false
+        self.geom = geometry.present? ? Conversions.to_geom(geometry) : nil
+      rescue *Conversions::INPUT_ERRORS
+        @gtt_geojson_invalid = true
+      ensure
+        # what was entered, for showing the form again
         @geojson = geometry
-        if (geometry.present?)
-          self.geom = Conversions.to_geom geometry
-        else
-          self.geom = nil
-        end
+      end
+
+      # The memoized geojson must not outlive the geometry it was built from.
+      def geom=(*)
+        @geojson = nil
+        super
+      end
+
+      def reload(*)
+        @geojson = nil
+        @gtt_geojson_invalid = false
+        super
       end
 
       # returns a GeoJSON representation of this record.
@@ -116,6 +136,22 @@ module RedmineGtt
 
       def geojson_params(include_properties)
         [ geom, id, geojson_additional_properties(include_properties) ]
+      end
+
+      private
+
+      def gtt_validate_geojson_input
+        errors.add :geom, :invalid if @gtt_geojson_invalid
+      end
+
+      # Keeps the stored geometry when the new one is the same apart from
+      # rounding. Forms and API clients receive coordinates rounded to
+      # RedmineGtt.geojson_precision and send them back with every save;
+      # without this check editing any other field would reduce the precision
+      # of the stored geometry and record a location change.
+      def ignore_small_geom_change
+        old_geom, new_geom = geom_change
+        self.geom = old_geom if GeometryComparison.same?(old_geom, new_geom)
       end
 
     end

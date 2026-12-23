@@ -98,13 +98,25 @@ module RedmineGtt
     # Turn a geometry attribute into an Rgeo object for database use. The input
     # may be a GeoJSON String or an already-parsed GeoJSON object (a Hash, or
     # the ActionController::Parameters a JSON API request delivers).
+    #
+    # Raises JSON::ParserError for text that is not JSON and
+    # RGeo::Error::InvalidGeometry for JSON that is not a GeoJSON Feature or
+    # whose coordinates do not make up a geometry (see INPUT_ERRORS).
     def self.to_geom(geometry)
-      RGeo::GeoJSON.decode(
+      feature = RGeo::GeoJSON.decode(
         coerce_geojson(geometry),
         json_parser: :json,
         geo_factory: RGeo::Cartesian.preferred_factory(has_z_coordinate: true, srid: 4326)
-      ).geometry
+      )
+      unless feature.is_a?(RGeo::GeoJSON::Feature)
+        raise RGeo::Error::InvalidGeometry, 'not a GeoJSON Feature with a valid geometry'
+      end
+
+      feature.geometry
     end
+
+    # What .to_geom raises when the input itself is at fault.
+    INPUT_ERRORS = [JSON::ParserError, RGeo::Error::RGeoError].freeze
 
     # Turn a geometry attribute into WKB for database use. Accepts the same
     # String or already-parsed object as .to_geom.
