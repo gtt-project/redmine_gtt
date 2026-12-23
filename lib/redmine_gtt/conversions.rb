@@ -99,12 +99,32 @@ module RedmineGtt
     # may be a GeoJSON String or an already-parsed GeoJSON object (a Hash, or
     # the ActionController::Parameters a JSON API request delivers).
     def self.to_geom(geometry)
+      geometry = coerce_geojson(geometry)
+      if geometry.is_a?(Hash) && !finite_numbers?(geometry['geometry'])
+        raise RGeo::Error::InvalidGeometry, 'coordinates must be finite numbers'
+      end
+
       RGeo::GeoJSON.decode(
-        coerce_geojson(geometry),
+        geometry,
         json_parser: :json,
         geo_factory: RGeo::Cartesian.preferred_factory(has_z_coordinate: true, srid: 4326)
       ).geometry
     end
+
+    # Numbers such as 1e999 turn into Infinity. PostGIS stores that, but it
+    # cannot be written as JSON again, so a single record would break every
+    # response that includes it. RGeo reads coordinates with to_f, therefore
+    # this looks at the result of to_f as well: it covers numbers in strings
+    # and integers too large for a Float.
+    def self.finite_numbers?(node)
+      case node
+      when Hash  then node.each_value.all? { |value| finite_numbers?(value) }
+      when Array then node.all? { |value| finite_numbers?(value) }
+      when Numeric, String then node.to_f.finite?
+      else true
+      end
+    end
+    private_class_method :finite_numbers?
 
     # Turn a geometry attribute into WKB for database use. Accepts the same
     # String or already-parsed object as .to_geom.

@@ -16,25 +16,29 @@ module RedmineGtt
         GttMap.new json: as_geojson, layers: GttMapLayer.global.sorted
       end
 
-      def geojson_additional_properties(include_properties)
-        default_except = %i(
-          hashed_password hashed_password salt must_change_passwd
-          passwd_changed_on auth_source_id
-        )
+      # The properties core's REST API gives to everybody who may see the user.
+      GEOJSON_PROPERTIES = %i(
+        id login firstname lastname created_on updated_on last_login_on
+      ).freeze
 
-        case include_properties
-        when Hash
-          if except = include_properties[:except]
-            return super except: (except + default_except)
-          end
-        when TrueClass
-          return super except: default_except
+      # An allowlist on purpose: the users table holds credentials and account
+      # settings, and core or other plugins may add more columns at any time.
+      def geojson_additional_properties(include_properties = false)
+        return {} unless include_properties
+
+        names = GEOJSON_PROPERTIES.dup
+        names << :admin if User.current.admin? || User.current == self
+        names << :status if User.current.admin?
+
+        if include_properties.is_a?(Hash)
+          names &= Array(include_properties[:only]).map(&:to_sym) if include_properties[:only]
+          names -= Array(include_properties[:except]).map(&:to_sym) if include_properties[:except]
         end
 
-        super
+        as_json only: names
       end
 
     end
+
   end
 end
-

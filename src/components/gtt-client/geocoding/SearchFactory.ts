@@ -1,5 +1,6 @@
 // src/components/gtt-client/geocoding/SearchFactory.ts
 import { Feature } from 'ol';
+import { sanitizeTitle } from './titles';
 import { applyCustomButton } from './CustomButtonMixin';
 import { getGeocoderProvider, listGeocoderProviders } from './registry';
 // Side-effect import: registers all built-in geocoder providers.
@@ -29,7 +30,8 @@ function extendHandleSelect(searchControl: any, handleSelectCallback: (response:
   searchControl._handleSelect = (feature: Feature, reverse: boolean, options?: any): void => {
     originalHandleSelect(feature, reverse, options);
     handleSelectCallback({
-      'title': searchControl.getTitle(feature),
+      // providers registered by host applications may return anything
+      'title': sanitizeTitle(searchControl.getTitle(feature)),
       'reverse': reverse ? true : false,
       // Add any other additional keys here
     });

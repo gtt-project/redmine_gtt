@@ -19,6 +19,15 @@ module RedmineGtt
         GttMap.new json: as_geojson, layers: gtt_map_layers.sorted
       end
 
+      # Core's REST API names the parent only to users who may see it.
+      def geojson_additional_properties(include_properties = false)
+        super.tap do |properties|
+          if properties.key?('parent_id') && !parent&.visible?
+            properties['parent_id'] = nil
+          end
+        end
+      end
+
       def enabled_module_names=(*_)
         super
         set_default_map_layers

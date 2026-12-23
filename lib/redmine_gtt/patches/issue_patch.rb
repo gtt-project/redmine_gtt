@@ -12,8 +12,12 @@ module RedmineGtt
             attr_reader :distance
             safe_attributes "geojson",
               if: ->(issue, user){
-                perm = issue.new_record? ? :add_issues : :edit_issues
-                user.allowed_to? perm, issue.project
+                if issue.new_record?
+                  user.allowed_to? :add_issues, issue.project
+                else
+                  # covers edit_own_issues and permissions limited to trackers
+                  issue.attributes_editable? user
+                end
               }
             before_update :ignore_small_geom_change, if: :geom_changed?
             # Runs inside the save transaction, so the watchers are in place

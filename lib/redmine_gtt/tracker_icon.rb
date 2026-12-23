@@ -19,6 +19,9 @@ module RedmineGtt
       data =
         begin
           JSON.parse(value.to_s)
+        rescue JSON::NestingError
+          # not a legacy glyph name, and browsers would still parse it
+          return ''
         rescue JSON::ParserError
           nil
         end
