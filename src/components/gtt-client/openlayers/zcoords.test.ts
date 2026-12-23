@@ -95,3 +95,13 @@ describe('setZValueForGeometry', () => {
     ]);
   });
 });
+
+describe('geometry collections', () => {
+  it('are left alone, they have no coordinates of their own', () => {
+    const collection = {};
+    const feature = fakeFeature(collection);
+    expect(getZValueForGeometry(collection)).toBe(0);
+    expect(setZValueForGeometry(feature, 5)).toBe(feature);
+    expect(feature.setGeometry).not.toHaveBeenCalled();
+  });
+});

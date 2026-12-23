@@ -42,6 +42,19 @@ function parseGlyph(value: string): SvgGlyph | null {
   return glyph;
 }
 
+// The plugin settings arrive as a JSON string and are looked up for every
+// feature on every render, so the parsed object is kept until the string
+// changes.
+let parsedSettings: { raw: string; settings: Record<string, string> } | null = null;
+
+export function pluginSettingsFor(mapObj: any): Record<string, string> {
+  const raw = mapObj.defaults.pluginSettings ?? '{}';
+  if (parsedSettings === null || parsedSettings.raw !== raw) {
+    parsedSettings = { raw, settings: JSON.parse(raw) };
+  }
+  return parsedSettings.settings;
+}
+
 function glyphForFeature(mapObj: any, feature: Feature<Geometry>): SvgGlyph {
   const value = getSymbol(mapObj, feature);
   return (value && parseGlyph(value)) || DEFAULT_GLYPH;
@@ -101,7 +114,7 @@ export function getColor(mapObj: any, feature: Feature<Geometry>, isFill: boolea
   const LINE_AND_POLYGON_COLOR = '#FFD700';
 
   let color = feature.getGeometry()?.getType() !== 'Point' ? LINE_AND_POLYGON_COLOR : DEFAULT_COLOR;
-  const pluginSettings = JSON.parse(mapObj.defaults.pluginSettings);
+  const pluginSettings = pluginSettingsFor(mapObj);
   const statusInput = document.querySelector('#issue_status_id') as HTMLInputElement;
 
   let statusId = feature.get('status_id') || (statusInput && statusInput.value);
@@ -140,7 +153,7 @@ export function getFontColor(): string {
 export function getSymbol(mapObj: any, feature: Feature<Geometry>): string {
   let symbol = 'home';
 
-  const pluginSettings = JSON.parse(mapObj.defaults.pluginSettings);
+  const pluginSettings = pluginSettingsFor(mapObj);
   const issueTracker = document.querySelector('#issue_tracker_id') as HTMLInputElement;
 
   let trackerId = feature.get('tracker_id') || (issueTracker && issueTracker.value);

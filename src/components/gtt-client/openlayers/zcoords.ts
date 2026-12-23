@@ -43,7 +43,8 @@ export function getZValueForGeometry(geometry: any): number {
   let totalZ = 0;
   let numCoordinates = 0;
 
-  eachCoordinate(geometry.getCoordinates(), (coordinate) => {
+  // Geometry collections have no coordinates of their own.
+  eachCoordinate(geometry.getCoordinates?.(), (coordinate) => {
     if (coordinate.length >= 3) {
       totalZ += coordinate[2];
       numCoordinates += 1;
@@ -65,6 +66,9 @@ export function getZValueForGeometry(geometry: any): number {
  */
 export function setZValueForGeometry(feature: any, zValue: number): any {
   const geometry = feature.getGeometry();
+  if (typeof geometry.getCoordinates !== 'function') {
+    return feature;
+  }
   geometry.setCoordinates(mapToZ(geometry.getCoordinates(), zValue));
   feature.setGeometry(geometry);
   return feature;
