@@ -48,11 +48,11 @@ function parseGlyph(value: string): SvgGlyph | null {
 let parsedSettings: { raw: string; settings: Record<string, string> } | null = null;
 
 export function pluginSettingsFor(mapObj: any): Record<string, string> {
-  const raw = mapObj.defaults.pluginSettings;
-  if (parsedSettings?.raw !== raw) {
+  const raw = mapObj.defaults.pluginSettings ?? '{}';
+  if (parsedSettings === null || parsedSettings.raw !== raw) {
     parsedSettings = { raw, settings: JSON.parse(raw) };
   }
-  return parsedSettings!.settings;
+  return parsedSettings.settings;
 }
 
 function glyphForFeature(mapObj: any, feature: Feature<Geometry>): SvgGlyph {
