@@ -9,3 +9,6 @@ assets/*
 # pnpm content-addressable store (created next to node_modules in the dev
 # container; never commit it)
 .pnpm-store/
+
+# Working files of the threat model
+.threat-model/
