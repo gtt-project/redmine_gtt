@@ -230,6 +230,9 @@ export function parseHistory() {
 
   const parseAndFormatWKT = (wkt: string) => {
     const feature = new WKT().readFeature(wkt, { dataProjection, featureProjection });
+    if (!feature) {
+      return wkt;
+    }
     let formattedWKT = new WKT().writeFeature(feature, { dataProjection, featureProjection, decimals: 5 });
 
     if (formattedWKT.length > 30) {
