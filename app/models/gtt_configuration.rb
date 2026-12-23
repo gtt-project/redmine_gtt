@@ -19,7 +19,9 @@ class GttConfiguration
   end
 
   def map
-    GttMap.new json: geojson, layers: project.gtt_map_layers.sorted, rotation: project.map_rotation
+    # show the stored boundary if the one that was submitted got rejected
+    json = project.errors[:geom].any? ? project.as_geojson : geojson
+    GttMap.new json: json, layers: project.gtt_map_layers.sorted, rotation: project.map_rotation
   end
 
 end

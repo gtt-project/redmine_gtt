@@ -9,14 +9,20 @@ module RedmineGtt
         @project = form.project
       end
 
+      # Saves everything or nothing: assigning the layer ids writes them right
+      # away, so they have to be rolled back when the project is not valid.
       def call
-        @project.transaction do
-          if update_project
-            Result.new settings_saved: true
-          else
-            Result.new settings_saved: false,
-                       error: @project.errors.full_messages
-          end
+        saved = false
+        @project.transaction(requires_new: true) do
+          saved = update_project
+          raise ActiveRecord::Rollback unless saved
+        end
+
+        if saved
+          Result.new settings_saved: true
+        else
+          Result.new settings_saved: false,
+                     error: @project.errors.full_messages
         end
       end
 
@@ -27,14 +33,8 @@ module RedmineGtt
           @project.gtt_map_layer_ids = map_layer_ids
         end
 
-        begin
-          @project.geojson = @form.geojson
-          @project.map_rotation = @form.map_rotation
-        rescue RGeo::Error::InvalidGeometry => e
-          @project.errors.add(:geom, :invalid)
-          return false
-        end
-
+        @project.geojson = @form.geojson
+        @project.map_rotation = @form.map_rotation
         @project.save
       end
 

@@ -69,6 +69,29 @@ orders the result by distance from the filter's center point:
 GET /projects/demo/issues.json?distance=<=100000|139.7|35.69&sort=distance
 ```
 
+## Writing geometry
+
+Issues, projects and users accept their geometry in the `geojson` attribute,
+as an object or as a JSON string. It has to be a GeoJSON `Feature` in WGS84
+(EPSG:4326); a `null` or empty value removes the geometry.
+
+```text
+PUT /issues/:id.json
+{"issue": {"geojson": {"type": "Feature", "geometry": {"type": "Point", "coordinates": [139.7, 35.69]}}}}
+```
+
+- Anything else, such as a bare geometry or a `FeatureCollection`, is answered
+  with `422` and the message "Geometry is invalid".
+- Responses contain coordinates rounded to the configured precision. Sending
+  them back unchanged keeps the stored geometry and its full precision. A move
+  that is smaller than the rounding is not stored.
+
+## GeoJSON export of the issue list
+
+`/issues.geojson` and `/projects/:project_id/issues.geojson` return what the
+issue list shows. As in the list, a default query applies unless the request
+has a `query_id` or `set_filter=1`.
+
 ## Global Level API Endpoint
 
 ### Plugin settings API Endpoint
