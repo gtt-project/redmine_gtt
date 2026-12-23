@@ -94,7 +94,6 @@ module RedmineGtt
       # geometry alone and makes the record invalid, so that it surfaces as a
       # validation error instead of an exception.
       def geojson=(geometry)
-        @gtt_geojson_invalid = false
         self.geom = geometry.present? ? Conversions.to_geom(geometry) : nil
       rescue *Conversions::INPUT_ERRORS
         @gtt_geojson_invalid = true
@@ -106,6 +105,7 @@ module RedmineGtt
       # The memoized geojson must not outlive the geometry it was built from.
       def geom=(*)
         @geojson = nil
+        @gtt_geojson_invalid = false
         super
       end
 
@@ -123,7 +123,8 @@ module RedmineGtt
       #
       # Use this method and not #geojson for rendering maps
       def as_geojson(include_properties: false)
-        return geojson unless include_properties
+        # rejected input goes back into the form field, but not onto the map
+        return geojson unless include_properties || @gtt_geojson_invalid
 
         if geom.present?
           Conversions.geom_to_json(

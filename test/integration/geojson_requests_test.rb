@@ -107,6 +107,22 @@ class GeojsonRequestsTest < Redmine::IntegrationTest
     assert_equal ['contains is invalid'], JSON.parse(response.body)['errors']
   end
 
+  test 'projects API should not hide other database errors' do
+    error = ActiveRecord::StatementInvalid.new('connection lost')
+    RedmineGtt::SpatialProjectsQuery.any_instance.stubs(:count).raises(error)
+    get '/projects.json', params: { contains: 'POINT(1 2)' }
+    assert_response 500
+  end
+
+  test 'project settings should show the stored boundary after unusable input' do
+    @project.update_attribute :geojson, point_geojson([135.0, 34.0, 0.0])
+    log_user 'admin', 'admin'
+    put '/projects/ecookbook/settings/gtt', params: { gtt_configuration: { geojson: 'nonsense' } }
+    assert_response :success
+    assert_equal 'nonsense', css_select('input#geom').first['value']
+    assert_equal 'Point', JSON.parse(css_select('.ol-map').last['data-geom'])['geometry']['type']
+  end
+
   test 'project settings without parameters should be a bad request' do
     log_user 'admin', 'admin'
     put '/projects/ecookbook/settings/gtt'

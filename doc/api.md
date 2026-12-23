@@ -83,7 +83,14 @@ PUT /issues/:id.json
 - Anything else, such as a bare geometry or a `FeatureCollection`, is answered
   with `422` and the message "Geometry is invalid".
 - Responses contain coordinates rounded to the configured precision. Sending
-  them back unchanged keeps the stored geometry and its full precision.
+  them back unchanged keeps the stored geometry and its full precision. A move
+  that is smaller than the rounding is not stored.
+
+## GeoJSON export of the issue list
+
+`/issues.geojson` and `/projects/:project_id/issues.geojson` return what the
+issue list shows. As in the list, a default query applies unless the request
+has a `query_id` or `set_filter=1`.
 
 ## Global Level API Endpoint
 

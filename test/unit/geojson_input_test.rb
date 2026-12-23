@@ -15,6 +15,14 @@ class GeojsonInputTest < GttTest
     'a feature collection'    => '{"type":"FeatureCollection","features":[]}',
     'missing coordinates'     => '{"type":"Feature","geometry":{"type":"Point","coordinates":[]}}',
     'an unknown type'         => '{"type":"Feature","geometry":{"type":"Circle","coordinates":[1,2]}}',
+    'a list as geometry'      => '{"type":"Feature","geometry":[1]}',
+    'a number as geometry'    => '{"type":"Feature","geometry":5}',
+    'true as geometry'        => '{"type":"Feature","geometry":true}',
+    'a string in a string'    => '"\\"x\\""',
+    'text as coordinates'     => '{"type":"Feature","geometry":{"type":"Point","coordinates":["a","b"]}}',
+    'null as coordinates'     => '{"type":"Feature","geometry":{"type":"Point","coordinates":[null,null]}}',
+    'one unusable vertex'     => '{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[0,0],[1,0],[1,null],[0,1],[0,0]]]}}',
+    'an unusable collection'  => '{"type":"Feature","geometry":{"type":"GeometryCollection","geometries":[5]}}',
     'a line with one point'   => '{"type":"Feature","geometry":{"type":"LineString","coordinates":[[1,2]]}}'
   }.freeze
 
@@ -41,6 +49,25 @@ class GeojsonInputTest < GttTest
     assert_not @issue.valid?
     @issue.geojson = point_geojson([1.0, 2.0, 0.0])
     assert @issue.valid?, @issue.errors.full_messages.inspect
+  end
+
+  test 'should show the stored geometry on the map after unusable input' do
+    @issue.geojson = 'nonsense'
+    assert_equal 'nonsense', @issue.geojson
+    assert_equal 'Point', @issue.map.json['geometry']['type']
+  end
+
+  test 'should be valid after setting the geometry directly' do
+    geom = @issue.geom
+    @issue.geojson = 'nonsense'
+    @issue.geom = geom
+    assert @issue.valid?
+  end
+
+  test 'should accept numbers from form-encoded requests' do
+    @issue.geojson = { 'type' => 'Feature', 'geometry' => { 'type' => 'Point', 'coordinates' => ['1.5', '2.5'] } }
+    assert @issue.save
+    assert_equal [1.5, 2.5], @issue.reload.geom.coordinates.first(2)
   end
 
   test 'conversions should raise a geometry error for unusable JSON' do
@@ -74,8 +101,7 @@ class GeojsonInputTest < GttTest
     @issue.init_journal User.find(2), 'only a comment'
     @issue.geojson = point_geojson(ROUNDED)
     assert @issue.save
-    journal = @issue.journals.reload.last
-    assert_equal 'only a comment', journal.notes
+    journal = @issue.journals.find_by! notes: 'only a comment'
     assert_empty journal.details
   end
 

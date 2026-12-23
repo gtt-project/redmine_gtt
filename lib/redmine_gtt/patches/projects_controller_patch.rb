@@ -42,6 +42,10 @@ module RedmineGtt
                 geometry: @include_geometry,
                 projects: scope
               )
+              unless query.valid?
+                render_api_errors "contains #{l('activerecord.errors.messages.invalid')}"
+                next
+              end
               scope = query.scope
               @project_count = query.count
             else
@@ -52,11 +56,6 @@ module RedmineGtt
           }
           format.any { super }
         end
-      rescue ActiveRecord::StatementInvalid
-        raise if params[:contains].blank?
-
-        # PostGIS could not read the WKT given in the contains parameter
-        render_api_errors "contains #{l('activerecord.errors.messages.invalid')}"
       end
 
       def show

@@ -103,8 +103,13 @@ module RedmineGtt
     # RGeo::Error::InvalidGeometry for JSON that is not a GeoJSON Feature or
     # whose coordinates do not make up a geometry (see INPUT_ERRORS).
     def self.to_geom(geometry)
+      input = coerce_geojson(geometry)
+      unless input.is_a?(Hash) && readable_geometry?(input['geometry'])
+        raise RGeo::Error::InvalidGeometry, 'not a GeoJSON Feature with a valid geometry'
+      end
+
       feature = RGeo::GeoJSON.decode(
-        coerce_geojson(geometry),
+        input,
         json_parser: :json,
         geo_factory: RGeo::Cartesian.preferred_factory(has_z_coordinate: true, srid: 4326)
       )
@@ -114,6 +119,30 @@ module RedmineGtt
 
       feature.geometry
     end
+
+    # RGeo reads every coordinate with to_f and skips positions it cannot use.
+    # Without this check such input would be stored as a different geometry.
+    def self.readable_geometry?(geometry)
+      return true if geometry.nil?
+      return false unless geometry.is_a?(Hash)
+
+      if (members = geometry['geometries'])
+        members.is_a?(Array) && members.all? { |member| member && readable_geometry?(member) }
+      else
+        numeric_coordinates?(geometry['coordinates'])
+      end
+    end
+    private_class_method :readable_geometry?
+
+    # Numbers may arrive as strings from form-encoded requests.
+    def self.numeric_coordinates?(node)
+      case node
+      when Array then node.all? { |element| numeric_coordinates?(element) }
+      when Numeric, String then !Float(node, exception: false).nil?
+      else false
+      end
+    end
+    private_class_method :numeric_coordinates?
 
     # What .to_geom raises when the input itself is at fault.
     INPUT_ERRORS = [JSON::ParserError, RGeo::Error::RGeoError].freeze
