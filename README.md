@@ -21,7 +21,7 @@ or MariaDB/MySQL!!!
 - Ruby >= 3.3 (Redmine 7.0: Ruby 3.4 or 4.0)
 - PostgreSQL >= 15
 - PostGIS >= 3.4
-- NodeJS >= 22
+- NodeJS >= 22.13
 - pnpm (via `corepack enable pnpm`; the version is pinned in package.json)
 
 ## Installation
