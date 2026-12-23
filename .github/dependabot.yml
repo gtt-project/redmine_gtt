@@ -8,7 +8,7 @@ updates:
     schedule:
       interval: weekly
     # One day longer than minimumReleaseAge in pnpm-workspace.yaml, so a
-    # proposed version can always be installed.
+    # proposed version can normally be installed.
     cooldown:
       default-days: 8
     groups:
