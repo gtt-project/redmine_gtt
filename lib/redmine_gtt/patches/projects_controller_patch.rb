@@ -42,6 +42,10 @@ module RedmineGtt
                 geometry: @include_geometry,
                 projects: scope
               )
+              unless query.valid?
+                render_api_errors "contains #{l('activerecord.errors.messages.invalid')}"
+                next
+              end
               scope = query.scope
               @project_count = query.count
             else
@@ -74,7 +78,7 @@ module RedmineGtt
 
       def update_gtt_configuration
         if request.put? and User.current.allowed_to?(:manage_gtt_settings, @project)
-          @form = GttConfiguration.from_params(params[:gtt_configuration])
+          @form = GttConfiguration.from_params(params.require(:gtt_configuration))
           @form.project = @project
 
           if @form.valid?

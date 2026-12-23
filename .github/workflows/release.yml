@@ -23,10 +23,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
@@ -39,8 +41,11 @@ jobs:
           pnpm build
 
       - name: Create plugin archive
+        # The tag name reaches the scripts through the environment, never as
+        # an expression inside the script text.
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          TAG="${{ github.event.release.tag_name }}"
           STAGING=$(mktemp -d)
           mkdir "$STAGING/redmine_gtt"
           # tracked files only (no node_modules, .git, caches)...
@@ -53,8 +58,8 @@ jobs:
       - name: Attach to release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          TAG="${{ github.event.release.tag_name }}"
           gh release upload "$TAG" "redmine_gtt-$TAG.tar.gz" --clobber
           # Also attach a stable-named copy so version-independent links
           # like .../releases/latest/download/redmine_gtt.tar.gz work
@@ -83,8 +88,8 @@ jobs:
         # post-release reminder instead of relying on memory.
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          TAG="${{ github.event.release.tag_name }}"
           gh issue create --repo "${{ github.repository }}" \
             --title "Docs refresh for $TAG" \
             --label documentation \

@@ -172,7 +172,7 @@ export function setGeocoding(this: any, currentMap: Map): void {
     return
   }
 
-  const mapId = currentMap.getTargetElement().getAttribute("id")
+  const mapId = currentMap.getTargetElement()?.getAttribute("id")
 
   // Control button
   const geocodingCtrl = new Toggle({
