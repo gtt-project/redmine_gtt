@@ -59,6 +59,7 @@ class AccessControlTest < Redmine::IntegrationTest
       assert user.key?('geojson')
       assert_nil user['geojson']
       get "/users/#{@user.id}.xml", headers: headers
+      assert_response :success
       assert_not_includes response.body, '135.5'
     end
   end
@@ -74,9 +75,29 @@ class AccessControlTest < Redmine::IntegrationTest
     assert_response :success
     assert_select '.ol-map', 0
 
-    log_user 'jsmith', 'jsmith'
-    get "/users/#{@user.id}"
-    assert_select '.ol-map', 1
+    [%w(jsmith jsmith), %w(admin admin)].each do |login, password|
+      reset!
+      log_user login, password
+      get "/users/#{@user.id}"
+      assert_select '.ol-map', 1
+    end
+  end
+
+  test 'map rotation should need the permission for the gtt settings' do
+    project = Project.find 1
+    project.enabled_module_names |= ['gtt']
+    role = Role.find 1
+    role.add_permission! :edit_project
+    role.remove_permission! :manage_gtt_settings
+    rotate = lambda do |degrees|
+      put '/projects/1.json', params: { project: { map_rotation: degrees } }, headers: api_key(@user)
+      assert_response 204
+      project.reload.map_rotation
+    end
+
+    assert_not_equal 90, rotate.call(90)
+    role.add_permission! :manage_gtt_settings
+    assert_equal 90, rotate.call(90)
   end
 
   test 'geojson of users that are not visible should not be found' do

@@ -78,7 +78,7 @@ pl:
   gtt_label_watch_nearby: "Obserwuj nowe zgłoszenia w pobliżu mojej lokalizacji"
   gtt_label_watch_nearby_radius: "Odległość"
   gtt_text_watch_nearby_requires_location: "Ustaw swoją lokalizację na mapie powyżej, aby to włączyć."
-  gtt_text_watch_nearby_privacy: "Zostaniesz dodany(-a) jako obserwator tych zagadnień. Osoby, które mogą tworzyć zagadnienia i widzieć ich obserwatorów, mogą w ten sposób ustalić Twoją przybliżoną lokalizację."
+  gtt_text_watch_nearby_privacy: "Zostaniesz dodany(-a) jako obserwator tych zgłoszeń. Osoby, które widzą obserwatorów zgłoszeń, mogą ustalić Twoją przybliżoną lokalizację, zwłaszcza jeśli mogą też tworzyć lub przenosić zgłoszenia."
 
   select_default_tracker_icon: "Wybierz domyślną ikonę typu zgłoszenia:"
   select_default_status_color: "Wybierz domyślny kolor statusu:"

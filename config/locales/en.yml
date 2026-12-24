@@ -78,7 +78,7 @@ en:
   gtt_label_watch_nearby: "Watch new issues near my location"
   gtt_label_watch_nearby_radius: "Distance"
   gtt_text_watch_nearby_requires_location: "Set your location on the map above to enable this."
-  gtt_text_watch_nearby_privacy: "You are added as a watcher of these issues. People who can create issues and see their watchers may be able to work out roughly where your location is."
+  gtt_text_watch_nearby_privacy: "You are added as a watcher of these issues. People who can see the watchers of issues may be able to work out roughly where your location is, especially if they can also create or move issues."
 
   select_default_tracker_icon: "Select default tracker icon:"
   select_default_status_color: "Select default status color:"

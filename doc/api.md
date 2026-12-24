@@ -89,8 +89,9 @@ PUT /issues/:id.json
 ## Location of users
 
 Only the user and administrators get the stored location of a user. For
-everybody else `geojson` is empty in `/users/:id.json` and `/users.json`, as if
-no location was set, and `/users/:id.geojson` is answered with `404`.
+everybody else `geojson` is empty in `/users/:id.json` and `/users/:id.xml`, as
+if no location was set, and `/users/:id.geojson` is answered with `404`. The
+list `/users.json` is for administrators only.
 
 ## GeoJSON export of the issue list
 
