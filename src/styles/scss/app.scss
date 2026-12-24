@@ -17,6 +17,12 @@
   background-color: rgba(255, 255, 255, 0.75);
 }
 
+// The foreground color above is light, for the dark control buttons. The
+// attribution has a light background, so it needs a dark text color.
+.ol-attribution ul {
+  color: #333333;
+}
+
 .ol-attribution a {
   color: #666666;
   text-decoration: none;
