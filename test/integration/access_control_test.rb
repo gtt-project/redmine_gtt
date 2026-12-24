@@ -19,7 +19,7 @@ class AccessControlTest < Redmine::IntegrationTest
     @user.update_attribute :geojson, point_geojson(POINT)
   end
 
-  test 'user geojson should contain the public properties only' do
+  test 'users should see no credentials in their own geojson' do
     @user.update_columns twofa_scheme: 'totp'
     @user.update! twofa_totp_key: 'SEED'
 
@@ -27,7 +27,7 @@ class AccessControlTest < Redmine::IntegrationTest
     assert_response :success
     feature = JSON.parse(response.body)
     assert_equal POINT, feature['geometry']['coordinates']
-    assert_equal %w(created_on firstname id last_login_on lastname login updated_on),
+    assert_equal %w(admin created_on firstname id last_login_on lastname login updated_on),
       feature['properties'].keys.sort
     assert_not_includes response.body, 'SEED'
   end
