@@ -1,63 +1,154 @@
-# Getting Started with GTT plugin
+# Getting Started with the GTT plugin
 
-The following is a brief overview of the most important settings of the GTT plugin.
+A walkthrough of the most important settings and features. The screenshots show
+Redmine 7.0 with the default theme. Map data in the screenshots:
+© [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
-## Plugin Settings
+1. [Add a map layer](#1-add-a-map-layer)
+2. [Check the plugin settings](#2-check-the-plugin-settings)
+3. [Give roles the permissions](#3-give-roles-the-permissions)
+4. [Prepare a project](#4-prepare-a-project)
+5. [Work with issues](#5-work-with-issues)
+6. [Set your own location](#6-set-your-own-location)
 
-Global settings can be specified in the plugin configuration `/settings/plugin/redmine_gtt`:
+## 1. Add a map layer
 
-![Plugin Settings](Redmine%20GTT%20plugin%20-%20Plugins%20-%20Redmine.png)
+Maps need at least one layer as a background. As an administrator, open
+**Administration → Map layers** and add one:
 
-**Note:** Geocoder options missing. TBD.
+![New map layer](images/map-layer.png)
 
-## Map Layers
+For OpenStreetMap, enter a name, select the type *OpenStreetMap* and leave the
+other fields empty. For public or busy servers, read the
+[tile usage policy](https://operations.osmfoundation.org/policies/tiles/) first.
 
-At least one map layer needs to be configured to be used as a base map. The GTT plugin uses [OpenLayers](https://openlayers.org/) and accepts common OpenLayers layer types and layer options.
+| Option | Meaning |
+|---|---|
+| BaseLayer | The layer is a background map. Only one of them is shown at a time. |
+| Globally available | The layer is used on the map of a user's location, and is part of the [settings API](api.md#global-level-api-endpoint). |
+| Default for new projects | Projects get the layer when the GTT module is enabled and they have no layers yet. |
 
-![Map Layer](New%20Map%20Layer%20-%20Map%20Layers%20-%20Redmine.png)
+These types are available:
 
-### Example OSM base map
+| Type | Needs |
+|---|---|
+| OpenStreetMap | nothing |
+| XYZ tiles | the URL template of the tiles |
+| Vector tiles (MVT) | the URL of a style, or the URL template of the tiles |
+| WMS | the service URL and the layer names |
+| WMTS | the GetCapabilities URL and the layer identifier |
 
-* **Layer type**: `Tile`
-* **Layer options string**: `{}`
-* **Source type**: `OSM`
-* **Source options string**:
+Many map services require a credit. Enter it in the field *Attributions*, for
+example with a link. Links, images and simple formatting are kept, everything
+else is removed.
 
-```
-{
-  "url": "https://tile.openstreetmap.jp/{z}/{x}/{y}.png",
-  "custom": "19/34.74701/135.35740",
-  "crossOrigin": null,
-  "attributions": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">OpenStreetMap contributors</a>"
-}
-```
+### Advanced layers
 
-## My Account
+For anything else, select *Advanced (OpenLayers classes)*. It takes the names and options of
+[OpenLayers](https://openlayers.org/en/latest/apidoc/) classes. The links next to
+*Examples* fill in the form.
 
-A user can set their own location on the user page `/my/account`:
+## 2. Check the plugin settings
 
-![My Account](My%20account%20-%20Redmine.png)
+**Administration → Map settings** opens the settings of the plugin.
 
-## Project Settings
+### General
 
-To use GTT in a project the `GTT` module must be enabled `/projects/new`:
+![General settings](images/plugin-settings.png)
 
-![GTT module](New%20project%20-%20Redmine.png)
+- **Default map settings**: the area that a map shows when it has nothing else to
+  show, such as a project without a boundary.
+- **Editable geometry types**: what users can draw for an issue. Only points are
+  enabled at first.
+- **Distance display unit**: the unit for distances in the user interface. The
+  REST API always uses meters.
 
-In the `GTT` tab of the project settings the project boundaries can be specified as a polygon:
+### Styling
 
-![Project settings](Settings%20-%20GTT%20Project%20-%20Redmine.png)
+Select an icon for each tracker and a color for each status. The map uses them
+to show issues.
 
-## Creating Issues
+![Styling settings](images/plugin-settings-styling.png)
 
-Create an issue with a location as `point`, `line` or `polygon`:
+The icon search asks the public [Iconify](https://iconify.design/) service. You
+can paste SVG markup instead.
 
-![New issue](New%20issue%20-%20GTT%20Project%20-%20Redmine.png)
+### Geocoder
 
-Changes to an issue, including geometry updates, are available in the issue history:
+A geocoder finds places and addresses on the map. Enable it, select a provider
+and save:
 
-![History](Issue%201%20-%20GTT%20Project%20-%20Redmine.png)
+![Geocoder settings](images/plugin-settings-geocoder.png)
 
-All issues can be displayed on the projects issues list together with a map:
+| Provider | Options |
+|---|---|
+| Nominatim (OSM) | none needed (`{}`) |
+| Photon | none needed (`{}`) |
+| Google | `{"apiKey": "YOUR_API_KEY"}` |
 
-![All issues](Issues%20-%20GTT%20Project%20-%20Redmine.png)
+*Load example options* fills in the options for the selected provider. Other
+options are passed on to the search control of
+[ol-ext](https://viglino.github.io/ol-ext/doc/doc-pages/).
+
+Please note:
+
+- The browser sends searches directly to the provider. Check its usage policy and
+  whether this is acceptable for your users.
+- The options are visible to everybody who can open a map. Restrict an API key to
+  the address of your Redmine server.
+
+## 3. Give roles the permissions
+
+**Administration → Roles and permissions** has two permissions for GTT:
+
+- **Manage GTT settings**: change the map layers, rotation and boundary of a
+  project.
+- **View GTT settings**: read the [settings API](api.md#global-level-api-endpoint),
+  for example with a mobile app.
+
+There is no separate permission for issues. Users who may edit an issue may also
+change its location.
+
+## 4. Prepare a project
+
+Enable the module *GTT* when you create a project, or later in the project
+settings:
+
+![GTT module](images/project-module.png)
+
+The project settings then have a tab *GTT*. Select the map layers and draw the
+boundary of the project as a polygon:
+
+![Project settings](images/project-settings.jpg)
+
+## 5. Work with issues
+
+New issues have a map. Select a tool on the left side to draw a point, a line or a
+polygon:
+
+![New issue](images/new-issue.jpg)
+
+The map is part of the issue, and the history shows changes of the location:
+
+![Issue with history](images/issue-history.jpg)
+
+The issue list shows all issues of the current filter on a map:
+
+![Issue list](images/issue-list.jpg)
+
+Inside a project, *Add filter* also offers *Distance* (from a point) and *Location*
+(inside or outside a box). The same filters work in the
+[REST API](api.md#spatial-filters-and-sorting-issues-api).
+
+## 6. Set your own location
+
+Users can store their own location in **My account**. The map uses the globally
+available layers.
+
+![My account](images/my-account.jpg)
+
+Only the user and administrators can see this location.
+
+With *Watch new issues near my location*, you become a watcher of new issues
+within the distance you enter. People who can see the watchers of issues may be
+able to work out roughly where your location is.

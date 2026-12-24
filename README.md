@@ -68,7 +68,7 @@ bundle exec rake redmine:plugins:migrate
 ```
 
 Before restarting Redmine, you need to set `postgis` adapter instead of
-`postgres` adapter in your `config/database.yml`.
+`postgresql` adapter in your `config/database.yml`.
 
 After restarting Redmine, you should be able to see the Redmine GTT plugin in
 the Plugins page.
@@ -78,10 +78,10 @@ in the [Redmine Plugin docs](http://www.redmine.org/wiki/redmine/Plugins).
 
 ## How to use
 
-1. Go to plugin configuration for global settings
-2. Configure at least one tile source
-3. Enable `GTT` module in a project
-4. Define the project boundary in `GTT` project settings
+1. Add at least one map layer (*Administration → Map layers*)
+2. Check the global settings (*Administration → Map settings*)
+3. Enable the `GTT` module in a project
+4. Define the project boundary in the `GTT` tab of the project settings
 5. Create a new issue with a point, line or polygon
 
 For more information with screenshots see the [Getting Started](doc/getting-started.md)
