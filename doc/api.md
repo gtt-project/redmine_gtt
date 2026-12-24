@@ -92,6 +92,11 @@ PUT /issues/:id.json
 issue list shows. As in the list, a default query applies unless the request
 has a `query_id` or `set_filter=1`.
 
+The export leaves out issues without a geometry. It contains at most as many
+issues as Redmine's setting "Issues export limit" allows (500 by default), like
+the CSV and PDF exports. Issues beyond the limit are left out without a notice;
+use filters, or `/issues.json` with `offset` and `limit`, to read more.
+
 ## Global Level API Endpoint
 
 ### Plugin settings API Endpoint
