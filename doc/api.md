@@ -112,7 +112,10 @@ use filters, or `/issues.json` with `offset` and `limit`, to read more.
 GET /gtt/settings.json
 ```
 
-Get all the GTT default settings and also all the global GTT layers data.
+Get the default settings of GTT and all globally available map layers.
+
+It needs an API key and the permission "View GTT settings" in at least one
+project. Otherwise the answer is `401` or `403`.
 
 ***Request***
 
@@ -130,14 +133,14 @@ http://localhost:3000/gtt/settings.json
                 "trackerID": 1,
                 "trackerName": "Task",
                 "icon": "{\"id\":\"shape:square\",\"svg\":\"<svg viewBox=\\\"0 0 24 24\\\">...</svg>\"}"
-            },
+            }
         ],
         "defaultStatusColor": [
             {
                 "statusID": 1,
                 "statusName": "New",
                 "color": "#00ff00"
-            },
+            }
         ],
         "defaultMapSetting": {
             "centerLng": "135.35740",
@@ -157,28 +160,45 @@ http://localhost:3000/gtt/settings.json
         }
     },
     "gttLayer": [
-      {
-         "id": 1,
-         "name": "OSM",
-         "type": "ol.source.OSM",
-         "options": {
-             "url": "https://tile.openstreetmap.jp/{z}/{x}/{y}.png",
-             "custom": "17/34.74701/135.35740",
-             "crossOrigin": null,
-             "attributions": "<a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
-         },
-      },
-      {
-         "id": 2,
-         "name": "Satellite Map",
-         "type": "ol.source.XYZ",
-         "options": {
-             "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",
-             "maxZoom": 18,
-             "minZoom": 0,
-             "attributions": "<a href=\"https://portal.cyberjapan.jp/help/termsofuse.html\" target=\"_blank\">GISSateliteMap</a>"
-         },
-       }
+        {
+            "id": 1,
+            "name": "OpenStreetMap",
+            "layer": "",
+            "layer_options": {},
+            "source": null,
+            "source_options": {},
+            "format": null,
+            "format_options": {},
+            "styles": null,
+            "default": true,
+            "baselayer": true,
+            "type": "osm"
+        },
+        {
+            "id": 2,
+            "name": "Aerial photos",
+            "layer": "Tile",
+            "layer_options": {},
+            "source": "XYZ",
+            "source_options": {
+                "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",
+                "maxZoom": 18,
+                "attributions": "<a href=\"https://maps.gsi.go.jp/development/ichiran.html\">GSI Japan</a>"
+            },
+            "format": null,
+            "format_options": {},
+            "styles": null,
+            "default": true,
+            "baselayer": true,
+            "type": null
+        }
     ]
 }
 ```
+
+A layer is described in one of two ways:
+
+- `type` is set (`osm`, `xyz`, `vectortile`, `wms` or `wmts`): `layer_options`
+  contains the options of that type, such as `url` and `attributions`.
+- `type` is `null`: `layer`, `source` and `format` are the names of OpenLayers
+  classes, each with its own options.
