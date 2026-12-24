@@ -61,8 +61,14 @@ module RedmineGtt
         retrieve_query(IssueQuery, true)
         return head(422) unless @query.valid?
 
+        # The same limit as core's CSV and PDF exports. Issues without a
+        # geometry are not part of the export, so they must not use it up.
+        issues = @query.issues(
+          conditions: "#{Issue.table_name}.geom IS NOT NULL",
+          limit: Setting.issues_export_limit.to_i
+        )
         send_data(
-          Issue.array_to_geojson(@query.issues, include_properties: true).to_json,
+          Issue.array_to_geojson(issues, include_properties: true).to_json,
           :type => 'application/json; header=present',
           :filename => "issues.geojson"
         )

@@ -86,6 +86,21 @@ class GeojsonRequestsTest < Redmine::IntegrationTest
     assert_response 422
   end
 
+  test 'geojson export should respect the export limit' do
+    @project.issues.find(2).update_attribute :geojson, point_geojson([135.2, 34.2, 0.0])
+    params = { set_filter: 1, f: ['issue_id'], op: { issue_id: '=' }, v: { issue_id: ['1,2,3'] }, sort: 'id:desc' }
+
+    get '/projects/ecookbook/issues.geojson', params: params
+    assert_equal [2, 1], JSON.parse(response.body)['features'].map { |f| f['id'] }
+
+    # issue 3 comes first, but has no geometry and does not count
+    with_settings issues_export_limit: '1' do
+      get '/projects/ecookbook/issues.geojson', params: params
+      assert_response :success
+      assert_equal [2], JSON.parse(response.body)['features'].map { |f| f['id'] }
+    end
+  end
+
   test 'issue API should still include the geometry' do
     get '/projects/ecookbook/issues.json'
     assert_response :success
