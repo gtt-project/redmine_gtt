@@ -1,27 +1,28 @@
 {
   "spec_version": 1,
   "repository": "https://github.com/gtt-project/redmine_gtt",
-  "commit": "903cd3b017174447bd89a5590fbbb005bd2e9bf0",
+  "commit": "80a837292a2f56797fee4989f4b69888296ec026",
   "date": "2026-12-24",
   "scope_subpath": null,
   "description": "redmine_gtt is a Redmine plugin that adds maps, geometry on issues, projects and users, spatial filters and GeoJSON in the REST API. It runs inside a Redmine 6.0 to 7.0 server with a PostGIS database, and its map client runs in the user's browser.",
   "confidence": {
-    "documented": 30,
-    "inferred": 136
+    "documented": 180,
+    "inferred": 0
   },
   "components": [
     {
       "name": "geo-output",
       "entry_points": [
         "rest-and-page-reads",
+        "geojson-issue-export",
         "get-plugin-assets-redmine-gtt-javascripts-index-js-map"
       ],
       "touches": [
         "global_state"
       ],
       "in_scope": true,
-      "provenance": "inferred",
-      "source": "open question Q18"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "name": "geo-input",
@@ -37,8 +38,8 @@
         "global_state"
       ],
       "in_scope": true,
-      "provenance": "inferred",
-      "source": "open question Q18"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "name": "configuration",
@@ -52,8 +53,8 @@
         "global_state"
       ],
       "in_scope": true,
-      "provenance": "inferred",
-      "source": "open question Q18"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "name": "map-client",
@@ -64,8 +65,8 @@
       ],
       "touches": [],
       "in_scope": true,
-      "provenance": "inferred",
-      "source": "open question Q18"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "name": "release-archive",
@@ -74,65 +75,65 @@
       ],
       "touches": [],
       "in_scope": true,
-      "provenance": "inferred",
-      "source": "open question Q18"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     }
   ],
   "out_of_scope": [
     {
       "item": "redmine-core",
       "reason": "out of scope per §1.3: sign-in, permissions, visibility rules, REST API and page rendering, as implemented by Redmine itself; a separate project that this plugin extends",
-      "provenance": "inferred",
-      "source": "open question Q18"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "item": "consumer-plugins",
       "reason": "out of scope per §1.3: other plugins that call this plugin's helpers or JavaScript extension points; separate projects with their own contracts",
-      "provenance": "inferred",
-      "source": "open question Q16"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "item": "external-services",
       "reason": "out of scope per §1.3: tile and style servers, geocoders and the Iconify API; run by third parties",
-      "provenance": "inferred",
-      "source": "open question Q18"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "item": "tests-and-ci",
       "reason": "out of scope per §1.3: test/, the *.test.ts files and .github/workflows/test-postgis.yml; development tooling that no production request reaches",
-      "provenance": "inferred",
-      "source": "open question Q18"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     }
   ],
   "trust_boundaries": [
     {
       "component": "geo-output",
       "boundary": "`geo-output`: reachable from any request for a Redmine page or API answer that the plugin extends.",
-      "provenance": "inferred",
+      "provenance": "documented",
       "reachability_precondition": "reachable from any request for a Redmine page or API answer that the plugin extends"
     },
     {
       "component": "geo-input",
       "boundary": "`geo-input`: reachable from request parameters and bodies, and from geometry that a Redmine user saved earlier.",
-      "provenance": "inferred",
+      "provenance": "documented",
       "reachability_precondition": "reachable from request parameters and bodies, and from geometry that a Redmine user saved earlier"
     },
     {
       "component": "configuration",
       "boundary": "`configuration`: reachable from accounts that hold the matching administrator right or project permission.",
-      "provenance": "inferred",
+      "provenance": "documented",
       "reachability_precondition": "reachable from accounts that hold the matching administrator right or project permission"
     },
     {
       "component": "map-client",
       "boundary": "`map-client`: reachable from data in the page, from files and text the user enters, and from answers of the configured services.",
-      "provenance": "inferred",
+      "provenance": "documented",
       "reachability_precondition": "reachable from data in the page, from files and text the user enters, and from answers of the configured services"
     },
     {
       "component": "release-archive",
       "boundary": "`release-archive`: reachable only when a maintainer publishes a release.",
-      "provenance": "inferred",
+      "provenance": "documented",
       "reachability_precondition": "reachable only when a maintainer publishes a release"
     }
   ],
@@ -142,9 +143,18 @@
       "parameter": "record-format-and-include-list",
       "attacker_controllable": "yes",
       "component": "geo-output",
-      "caller_must_enforce": "grant permissions only to roles that need them",
-      "provenance": "inferred",
-      "source": "open question Q5"
+      "caller_must_enforce": "none: record-visibility",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
+    },
+    {
+      "entry_point": "geojson-issue-export",
+      "parameter": "filters-and-format",
+      "attacker_controllable": "yes",
+      "component": "geo-output",
+      "caller_must_enforce": "none: issue-export-limited",
+      "provenance": "documented",
+      "source": "doc/api.md, GeoJSON export of the issue list"
     },
     {
       "entry_point": "issue-create-and-update",
@@ -152,8 +162,8 @@
       "attacker_controllable": "yes",
       "component": "geo-input",
       "caller_must_enforce": "set request limits in front of Redmine",
-      "provenance": "inferred",
-      "source": "open question Q6"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "project-create-update-and-put-projects-id-settings-gtt",
@@ -161,8 +171,8 @@
       "attacker_controllable": "yes",
       "component": "geo-input",
       "caller_must_enforce": "set request limits in front of Redmine",
-      "provenance": "inferred",
-      "source": "open question Q6"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "user-account-forms",
@@ -187,18 +197,18 @@
       "parameter": "bbox-filter-four-coordinates",
       "attacker_controllable": "yes",
       "component": "geo-input",
-      "caller_must_enforce": "set request limits in front of Redmine",
-      "provenance": "inferred",
-      "source": "open question Q9"
+      "caller_must_enforce": "none: spatial-sql-values-quoted",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "project-list-rest",
       "parameter": "contains-geometry-in-wkt",
       "attacker_controllable": "yes",
       "component": "geo-input",
-      "caller_must_enforce": "set request limits in front of Redmine",
-      "provenance": "inferred",
-      "source": "open question Q9"
+      "caller_must_enforce": "none: spatial-sql-values-quoted",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "project-gtt-settings",
@@ -206,8 +216,8 @@
       "attacker_controllable": "yes",
       "component": "configuration",
       "caller_must_enforce": "grant permissions only to roles that need them",
-      "provenance": "inferred",
-      "source": "open question Q7"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "get-gtt-settings-json",
@@ -215,8 +225,8 @@
       "attacker_controllable": "yes",
       "component": "configuration",
       "caller_must_enforce": "grant permissions only to roles that need them",
-      "provenance": "inferred",
-      "source": "open question Q7"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "gtt-map-layers-routes",
@@ -224,8 +234,8 @@
       "attacker_controllable": "no",
       "component": "configuration",
       "caller_must_enforce": "enter only what the administrator trusts",
-      "provenance": "inferred",
-      "source": "open question Q1"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "plugin-settings-page",
@@ -242,8 +252,8 @@
       "attacker_controllable": "no",
       "component": "configuration",
       "caller_must_enforce": "enter only what the administrator trusts",
-      "provenance": "inferred",
-      "source": "open question Q1"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "map-in-a-page",
@@ -260,8 +270,8 @@
       "attacker_controllable": "no",
       "component": "map-client",
       "caller_must_enforce": "enter only what the administrator trusts",
-      "provenance": "inferred",
-      "source": "open question Q1"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "geojson-upload-dialog",
@@ -269,8 +279,8 @@
       "attacker_controllable": "yes",
       "component": "map-client",
       "caller_must_enforce": "set request limits in front of Redmine",
-      "provenance": "inferred",
-      "source": "open question Q8"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "answers-of-configured-services",
@@ -278,8 +288,8 @@
       "attacker_controllable": "yes",
       "component": "map-client",
       "caller_must_enforce": "enter only what the administrator trusts",
-      "provenance": "inferred",
-      "source": "open question Q1"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "release-event",
@@ -287,17 +297,17 @@
       "attacker_controllable": "no",
       "component": "release-archive",
       "caller_must_enforce": "limit who can publish releases",
-      "provenance": "inferred",
-      "source": "open question Q1"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "entry_point": "get-plugin-assets-redmine-gtt-javascripts-index-js-map",
       "parameter": "none-the-path-is-fixed",
       "attacker_controllable": "no",
       "component": "geo-output",
-      "caller_must_enforce": "none: fixed-path",
-      "provenance": "inferred",
-      "source": "open question Q3"
+      "caller_must_enforce": "none: source-map-path-fixed",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     }
   ],
   "environment": {
@@ -316,7 +326,7 @@
       "**No server connections** (absent): the Ruby code opens no outbound connection.",
       "**Files** (absent): no file is written at run time; one route reads a fixed source map path."
     ],
-    "provenance": "inferred"
+    "provenance": "documented"
   },
   "build_variants": [
     {
@@ -324,32 +334,32 @@
       "default": "off per project",
       "effect": "no effect on claimed properties",
       "discouraged": false,
-      "provenance": "inferred",
-      "source": "open question Q2"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "name": "redmine-rest-web-service",
       "default": "off in Redmine",
       "effect": "no effect on claimed properties",
       "discouraged": false,
-      "provenance": "inferred",
-      "source": "open question Q2"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "name": "enable-geocoding-on-map",
       "default": "off",
       "effect": "no effect on claimed properties",
       "discouraged": false,
-      "provenance": "inferred",
-      "source": "open question Q2"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "name": "enable-geojson-upload-on-issue-map",
       "default": "off",
       "effect": "no effect on claimed properties",
       "discouraged": false,
-      "provenance": "inferred",
-      "source": "open question Q2"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "name": "geojson-precision",
@@ -371,16 +381,48 @@
       "administrator-and-host",
       "release-maintainer"
     ],
-    "provenance": "inferred"
+    "provenance": "documented"
   },
   "properties_provided": [
+    {
+      "property": "record-visibility",
+      "violation_symptom": "info-leak",
+      "severity_tier": "security",
+      "conditions": "geometry and the other fields the plugin adds to issues and projects reach only those who may see the record under Redmine's visibility rules. The formats the plugin adds follow the same rules as Redmine's own formats. Boundary: fields and formats the plugin adds for issues, projects and users. Voided by: no setting of the plugin changes this; Redmine's roles decide who may see a record",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
+    },
+    {
+      "property": "user-location-restricted",
+      "violation_symptom": "info-leak",
+      "severity_tier": "security",
+      "conditions": "the stored location of a user is given only to that user and to administrators, in pages, in the REST API and as GeoJSON (lib/redmine_gtt/patches/user_patch.rb:21). Boundary: the stored location; what the list of watchers hints at is nearby-watch-location-hint. Voided by: another plugin that reads the stored location and gives it to others",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
+    },
+    {
+      "property": "geometry-write-authorized",
+      "violation_symptom": "privilege-escalation",
+      "severity_tier": "security",
+      "conditions": "writing geometry needs the right to edit the record: adding or editing issues for an issue, editing the project or manage_gtt_settings for a boundary, and being the user or an administrator for a user location. Boundary: geometry written through Redmine's forms, REST API and the project map settings. Voided by: no setting of the plugin changes this; Redmine's roles decide who may edit a record",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
+    },
+    {
+      "property": "configuration-authorized",
+      "violation_symptom": "privilege-escalation",
+      "severity_tier": "security",
+      "conditions": "only administrators change map layers and plugin settings; project map settings need manage_gtt_settings, and GET /gtt/settings.json needs view_gtt_settings. Boundary: the plugin's own settings pages and endpoint. Voided by: no setting changes this; administrators decide which roles hold the permissions",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
+    },
     {
       "property": "spatial-sql-values-quoted",
       "violation_symptom": "x-sql-injection",
       "severity_tier": "security",
-      "conditions": "request values in the distance filter reach SQL only as numbers that Rails has quoted, and only the operators =, >=, <=, between, any and none are accepted (lib/redmine_gtt/patches/issue_query_patch.rb:80, lib/redmine_gtt/patches/issue_query_patch.rb:143). Boundary: distance filter. Voided by: no setting changes this",
+      "conditions": "request values reach the SQL of every query that the plugin builds (distance, bbox, contains, nearby watchers) only as values that Rails has quoted. The distance filter accepts only the operators =, >=, <=, between, any and none (lib/redmine_gtt/patches/issue_query_patch.rb:80, lib/redmine_gtt/patches/issue_query_patch.rb:143). Boundary: every query built by the plugin. Voided by: no setting changes this",
       "provenance": "documented",
-      "source": "lib/redmine_gtt/patches/issue_query_patch.rb DISTANCE_OPERATORS and distance_query comments"
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "property": "nearby-watch-visible-only",
@@ -403,8 +445,8 @@
       "violation_symptom": "wrong-output",
       "severity_tier": "correctness",
       "conditions": "adding nearby watchers is a side step: a problem in it is logged and does not decide whether the issue is saved. Boundary: the watcher step of saving an issue. Voided by: no setting changes this",
-      "provenance": "inferred",
-      "source": "open question Q20"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "property": "core-response-preserved",
@@ -426,7 +468,7 @@
       "property": "svg-static-allowlist",
       "violation_symptom": "x-active-content",
       "severity_tier": "security",
-      "conditions": "when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:64). Boundary: output of the sanitizer, used as XML or as an image. Voided by: no setting changes this",
+      "conditions": "when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:65). Boundary: output of the sanitizer, used as XML or as an image. Voided by: no setting changes this",
       "provenance": "documented",
       "source": "lib/redmine_gtt/svg_sanitizer.rb module comment"
     },
@@ -434,7 +476,7 @@
       "property": "popup-subject-escaped",
       "violation_symptom": "x-script-injection",
       "severity_tier": "security",
-      "conditions": "the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:66). Boundary: the built-in popup. Voided by: no setting changes this; page scripts that replace the popup are outside it",
+      "conditions": "the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:61). Boundary: the built-in popup. Voided by: no setting changes this; page scripts that replace the popup are outside it",
       "provenance": "documented",
       "source": "src/components/gtt-client/openlayers/popover.ts escaping comment"
     },
@@ -453,6 +495,38 @@
       "conditions": "the archive holds the tracked files of the release tag plus the assets built from them with the locked dependencies (workflow steps Build assets and Create plugin archive). Boundary: archives attached by the workflow. Voided by: replacing the attached file by hand after the workflow ran",
       "provenance": "documented",
       "source": ".github/workflows/release.yml header comment"
+    },
+    {
+      "property": "text-shown-as-text",
+      "violation_symptom": "x-script-injection",
+      "severity_tier": "security",
+      "conditions": "text from records, files and external services is shown as text. Search results keep only simple formatting, and layer attributions keep only links, images and simple formatting (src/components/gtt-client/openlayers/attribution.ts:10). Boundary: text placed in the page by the map client. Voided by: no setting changes this; page scripts of other plugins are outside it",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
+    },
+    {
+      "property": "settings-saved-as-whole",
+      "violation_symptom": "wrong-output",
+      "severity_tier": "correctness",
+      "conditions": "a settings form is saved as a whole or not at all. Boundary: one settings form. Voided by: no setting changes this",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
+    },
+    {
+      "property": "issue-export-limited",
+      "violation_symptom": "x-excess-work",
+      "severity_tier": "correctness",
+      "conditions": "the GeoJSON issue export never holds more issues than Redmine's setting for the export limit allows. The threshold is that number of issues. Boundary: the GeoJSON export of the issue list. Voided by: an administrator raises the limit",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
+    },
+    {
+      "property": "source-map-path-fixed",
+      "violation_symptom": "info-leak",
+      "severity_tier": "security",
+      "conditions": "the route for the source map reads one fixed file; no value from the request reaches the file system. Boundary: the source map route. Voided by: no setting changes this",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     }
   ],
   "properties_not_provided": [
@@ -460,50 +534,64 @@
       "property": "precision-is-not-anonymity",
       "reason": "Hiding of exact locations through the precision setting. It keeps payloads small; stored geometry keeps full precision. covers the geojson_precision setting only",
       "false_friend": true,
-      "provenance": "inferred",
-      "source": "open question Q13"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "property": "client-configuration-secrecy",
       "reason": "Secrecy of map layer options and geocoder options, API keys included. The browser needs them to draw maps and search. covers values an administrator enters for use in the browser; not Redmine's own secrets",
       "false_friend": false,
-      "provenance": "inferred",
-      "source": "open question Q11"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "property": "third-party-request-privacy",
       "reason": "Privacy towards configured services. A browser that shows a map sends tile requests; a search sends the typed text or the clicked position. covers only services that are configured, and the Iconify search in the settings page",
       "false_friend": false,
-      "provenance": "inferred",
-      "source": "open question Q12"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "property": "location-truth",
       "reason": "Proof that a location is correct or that the user was there. any location a user or client enters",
       "false_friend": false,
-      "provenance": "inferred",
-      "source": "open question Q13"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "property": "boundary-is-not-access-control",
       "reason": "Access control by area. A project boundary is drawn on the map; it does not limit who sees an issue or where an issue may be placed. the boundary and the spatial filters",
       "false_friend": true,
-      "provenance": "inferred",
-      "source": "open question Q13"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "property": "service-quality",
       "reason": "Correctness or availability of tiles, styles, geocoder results and icons. content quality and uptime only",
       "false_friend": false,
-      "provenance": "inferred",
-      "source": "open question Q12"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     },
     {
       "property": "archive-signature",
       "reason": "A project signature on release archives. absence-based: no document promises one",
       "false_friend": false,
-      "provenance": "inferred",
-      "source": "open question Q15"
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
+    },
+    {
+      "property": "plugin-request-limits",
+      "reason": "Limits of its own for the size and nesting of geometry and for the amount of work. Redmine, the parsers, the web server and the browser set them. every input except the number of issues in the GeoJSON export, see issue-export-limited",
+      "false_friend": false,
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
+    },
+    {
+      "property": "nearby-watch-location-hint",
+      "reason": "Secrecy of the rough location of a user who turns on nearby watching. The user becomes a normal watcher, so people who can see watchers may work out roughly where the location is, especially if they can also create or move issues. covers only users who turned it on; the text next to the setting says so. The stored location itself stays under user-location-restricted",
+      "false_friend": true,
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
     }
   ],
   "attack_classes": [
@@ -536,19 +624,24 @@
       "pattern": "Using a project boundary to separate teams.",
       "why_unsafe": "A boundary is a drawing, not a permission.",
       "instead": "use separate projects and roles"
+    },
+    {
+      "pattern": "Turning on nearby watching with the exact position of a home.",
+      "why_unsafe": "Other people can see who watches an issue and may work out roughly where the location is.",
+      "instead": "set a location near the place instead, or leave nearby watching off"
     }
   ],
   "known_non_findings": [
     {
       "reported_as": "\"string interpolation in SQL\" in the distance filter code",
       "why_safe": "Covers geo-input; symptom 'x-sql-injection'. Exact-match conditions (§1.15): the interpolated parts are the table name, an operator from the fixed list or a fragment whose values were already quoted.",
-      "cites": "properties_provided[0]",
+      "cites": "properties_provided[4]",
       "suppression": "the interpolated parts are the table name, an operator from the fixed list or a fragment whose values were already quoted"
     },
     {
       "reported_as": "\"string interpolation in SQL\" in geojson_attribute_select",
       "why_safe": "Covers geo-output; symptom 'x-sql-injection'. Exact-match conditions (§1.15): the interpolated parts are the table name and the clamped whole number.",
-      "cites": "properties_provided[5]",
+      "cites": "properties_provided[9]",
       "suppression": "the interpolated parts are the table name and the clamped whole number"
     }
   ],
@@ -563,116 +656,5 @@
     "known_non_finding",
     "model_gap"
   ],
-  "open_questions": [
-    {
-      "claim": "Q1: We believe that Redmine administrators, the operator and release maintainers are trusted, that anonymous visitors, signed-in users, project managers and external services are not, and that no role is missing. Is this right?",
-      "field": "description",
-      "proposed": "yes."
-    },
-    {
-      "claim": "Q2: We believe that every plugin setting, including those not listed in §1.6, is supported in production on Redmine 6.0 to 7.0 served over https, and that none is for development only. Is this right?",
-      "field": "build_variants",
-      "proposed": "yes."
-    },
-    {
-      "claim": "Q3: We believe that the list of side effects in §1.5 is complete. Is this right?",
-      "field": "environment",
-      "proposed": "yes."
-    },
-    {
-      "claim": "Q4: We believe that `SECURITY.md` in this repository adds to the security policy of the organization and does not replace it. Is this right?",
-      "field": "§1.1",
-      "proposed": "yes."
-    },
-    {
-      "claim": "Q18: We believe that the scope in §1.2 and §1.3 is right: the plugin's own code, including the way it uses Redmine's permission checks, is in scope; Redmine itself, external services, tests and the test workflow are not. Is this right?",
-      "field": "description",
-      "proposed": "yes."
-    },
-    {
-      "claim": "Q19: We believe that the \"not-applicable\" rows in §1.7 do not apply to this plugin. Is this right?",
-      "field": "entry_points",
-      "proposed": "yes."
-    },
-    {
-      "claim": "Q5: We believe that all plugin output follows Redmine's visibility rules. Is this right?",
-      "field": "properties_provided",
-      "proposed": "yes; make it a security-critical property."
-    },
-    {
-      "claim": "Q6: We believe that writing geometry needs the right to edit the record: add or edit issues for an issue, edit project or `manage_gtt_settings` for a boundary, and the user or an administrator for a user location. Is this right?",
-      "field": "entry_points",
-      "proposed": "yes; make it a security-critical property."
-    },
-    {
-      "claim": "Q7: We believe that map layers and plugin settings are for administrators only, that project map settings need `manage_gtt_settings`, and that `GET /gtt/settings.json` needs `view_gtt_settings`. Is this right?",
-      "field": "entry_points",
-      "proposed": "yes; make it a security-critical property."
-    },
-    {
-      "claim": "Q8: We believe that the plugin sets no limit of its own for geometry size, nesting and amount of work, and relies on Redmine, the parsers, the web server and the browser. Is this right?",
-      "field": "properties_not_provided",
-      "proposed": "yes; the operator sets the limits."
-    },
-    {
-      "claim": "Q9: We believe that the quoting promise for the `distance` filter also covers `bbox`, `contains` and every other query the plugin builds. Is this right?",
-      "field": "properties_provided",
-      "proposed": "yes; widen `spatial-sql-values-quoted`."
-    },
-    {
-      "claim": "Q20: We believe that adding nearby watchers is a side step that never decides whether an issue is saved. Is this right?",
-      "field": "properties_provided",
-      "proposed": "yes; keep it a correctness property."
-    },
-    {
-      "claim": "Q22: We believe that a settings form is saved as a whole or not at all. Is this right?",
-      "field": "entry_points",
-      "proposed": "yes; make it a correctness property."
-    },
-    {
-      "claim": "Q10: We believe that the map client shows text as text, and that HTML which an administrator enters as a layer attribution is trusted. Is this right?",
-      "field": "properties_provided",
-      "proposed": "yes; make it a security-critical property."
-    },
-    {
-      "claim": "Q11: We believe that geocoder and layer options are visible to the browser by design, API keys included, and that the administrator restricts keys at the provider. Is this right?",
-      "field": "properties_not_provided",
-      "proposed": "yes; keep the disclaimer."
-    },
-    {
-      "claim": "Q12: We believe that browser requests to the configured services and to Iconify are accepted, that the quality of the services is not promised, and that informing users is the operator's task. Is this right?",
-      "field": "properties_not_provided",
-      "proposed": "yes; keep both disclaimers."
-    },
-    {
-      "claim": "Q13: We believe that the plugin does not prove a location, that a project boundary is not an access rule, and that rounding coordinates does not hide a place. Is this right?",
-      "field": "properties_not_provided",
-      "proposed": "yes; keep the three disclaimers."
-    },
-    {
-      "claim": "Q14: We believe that a defect inside a dependency goes upstream, while wrong use of it, and shipping a fixed version in the bundle, is this project's work. Is this right?",
-      "field": "downstream_responsibilities",
-      "proposed": "yes."
-    },
-    {
-      "claim": "Q15: We believe that releases promise nothing beyond the archive contents, so no signature and no published build proof, and that GitHub's release page is the source of trust. Is this right?",
-      "field": "properties_not_provided",
-      "proposed": "yes; keep the disclaimer."
-    },
-    {
-      "claim": "Q16: We believe that other plugins and page scripts that use the Ruby helpers and JavaScript registries are trusted code with their own contracts. Is this right?",
-      "field": "out_of_scope",
-      "proposed": "yes; the helpers have no separate security promise."
-    },
-    {
-      "claim": "Q17: We believe that the model is bound again at each release and that reports are judged with the `strict` triage policy. Is this right?",
-      "field": "§1.1",
-      "proposed": "yes."
-    },
-    {
-      "claim": "Q21: We believe that security fixes go to the latest release line only. Is this right?",
-      "field": "§1.16",
-      "proposed": "yes."
-    }
-  ]
+  "open_questions": []
 }

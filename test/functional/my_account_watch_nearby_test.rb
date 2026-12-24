@@ -51,6 +51,14 @@ class MyAccountWatchNearbyTest < Redmine::ControllerTest
     assert_select 'em.info', text: I18n.t(:gtt_text_watch_nearby_requires_location), count: 0
   end
 
+  test 'tells that watching can reveal the location' do
+    [nil, example_geojson].each do |location|
+      @user.update_attribute :geojson, location
+      get :account
+      assert_select 'em.info', text: I18n.t(:gtt_text_watch_nearby_privacy)
+    end
+  end
+
   test 'saves the preference from the account form' do
     @user.update_attribute :geojson, example_geojson
 

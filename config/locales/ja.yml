@@ -75,6 +75,7 @@ ja:
   gtt_label_watch_nearby: "登録した所在地の近くの新しいチケットをウォッチする"
   gtt_label_watch_nearby_radius: "距離"
   gtt_text_watch_nearby_requires_location: "有効にするには上の地図で所在地を設定してください。"
+  gtt_text_watch_nearby_privacy: "該当するチケットのウォッチャーに自動で追加されます。チケットのウォッチャーを閲覧できる人には、おおよその所在地を推測される可能性があります。チケットの作成や位置の変更もできる人であれば、その可能性はさらに高くなります。"
 
   select_default_tracker_icon: "トラッカーアイコンを選択:"
   select_default_status_color: "ステータス色を選択:"

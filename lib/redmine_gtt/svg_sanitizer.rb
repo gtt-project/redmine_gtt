@@ -60,11 +60,12 @@ module RedmineGtt
         name = attr.name.downcase
         value = attr.value.to_s
         # No event handlers, no namespaced references (xlink:href etc.), no
-        # URLs anywhere in attribute values.
+        # URLs anywhere in attribute values. A backslash could spell url() with
+        # CSS escapes, and no listed attribute needs one.
         if !ALLOWED_ATTRIBUTES.include?(name) ||
            name.start_with?('on') ||
            attr.namespace ||
-           value.match?(/url\s*\(|script|https?:|data:/i)
+           value.match?(/url\s*\(|script|https?:|data:|\\/i)
           attr.remove
         end
       end

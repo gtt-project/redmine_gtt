@@ -3,6 +3,7 @@ import PopupFeature from 'ol-ext/overlay/PopupFeature';
 
 import { icons, buttonIcon } from '../icons';
 import { GttEvent } from '../events';
+import { escapeHtml } from './escape-html';
 
 /**
  * Add popup
@@ -56,12 +57,6 @@ export function setPopover(this: any): void {
         // The subject is user-controlled issue data: escape it (and the url)
         // before interpolating into the popup HTML. The subject doubles as
         // the accessible name of the icon-only link.
-        const escapeHtml = (text: string): string => {
-          const div = document.createElement('div');
-          div.textContent = text;
-          return div.innerHTML.replace(/"/g, '&quot;');
-        };
-
         const url = replacePlaceholders(popup_contents.href, String(ftr.get('id')));
         return `${escapeHtml(displaySubject)} <a href="${escapeHtml(url)}" aria-label="${escapeHtml(subject)}" title="${escapeHtml(subject)}">${buttonIcon(icons.popupLink)}</a>`;
         },

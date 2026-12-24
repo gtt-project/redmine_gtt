@@ -86,11 +86,23 @@ PUT /issues/:id.json
   them back unchanged keeps the stored geometry and its full precision. A move
   that is smaller than the rounding is not stored.
 
+## Location of users
+
+Only the user and administrators get the stored location of a user. For
+everybody else `geojson` is empty in `/users/:id.json` and `/users/:id.xml`, as
+if no location was set, and `/users/:id.geojson` is answered with `404`. The
+list `/users.json` is for administrators only.
+
 ## GeoJSON export of the issue list
 
 `/issues.geojson` and `/projects/:project_id/issues.geojson` return what the
 issue list shows. As in the list, a default query applies unless the request
 has a `query_id` or `set_filter=1`.
+
+The export leaves out issues without a geometry. It contains at most as many
+issues as Redmine's setting "Issues export limit" allows (500 by default), like
+the CSV and PDF exports. Issues beyond the limit are left out without a notice;
+use filters, or `/issues.json` with `offset` and `limit`, to read more.
 
 ## Global Level API Endpoint
 

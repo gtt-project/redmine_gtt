@@ -36,6 +36,13 @@ class TrackerIconTest < ActiveSupport::TestCase
     refute_includes result, '<use'
   end
 
+  def test_sanitize_strips_css_escapes
+    dirty = '<svg viewBox="0 0 24 24"><path d="M0 0z" fill="u\\72l(//evil.example/x)"/></svg>'
+    result = RedmineGtt::SvgSanitizer.sanitize(dirty)
+    refute_includes result, 'evil.example'
+    assert_includes result, '<path'
+  end
+
   def test_sanitize_rejects_non_svg
     assert_nil RedmineGtt::SvgSanitizer.sanitize('<div>not svg</div>')
     assert_nil RedmineGtt::SvgSanitizer.sanitize('plain text')
