@@ -1,7 +1,7 @@
 {
   "spec_version": 1,
   "repository": "https://github.com/gtt-project/redmine_gtt",
-  "commit": "b56a91db70b77f2d8db94dad7c0421c57fdf444b",
+  "commit": "80a837292a2f56797fee4989f4b69888296ec026",
   "date": "2026-12-24",
   "scope_subpath": null,
   "description": "redmine_gtt is a Redmine plugin that adds maps, geometry on issues, projects and users, spatial filters and GeoJSON in the REST API. It runs inside a Redmine 6.0 to 7.0 server with a PostGIS database, and its map client runs in the user's browser.",

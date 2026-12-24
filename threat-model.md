@@ -2,9 +2,9 @@
 
 ## 1.1 Header
 
-- **Project**: redmine_gtt, version 7.2.0 and the changes for the next release, repository
+- **Project**: redmine_gtt, version 7.3.0 (`init.rb` `version`), repository
   <https://github.com/gtt-project/redmine_gtt>. A Redmine plugin.
-- **Version binding**: commit `b56a91db70b77f2d8db94dad7c0421c57fdf444b`.
+- **Version binding**: commit `80a837292a2f56797fee4989f4b69888296ec026`.
   A report against version *N* is triaged against the model as it stood at
   *N*. The first model also covers older versions, taking into account how
   the code differs.
