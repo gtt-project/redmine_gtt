@@ -143,3 +143,4 @@ de:
   gtt_label_watch_nearby: "Neue Tickets in der Nähe meines Standorts beobachten"
   gtt_label_watch_nearby_radius: "Entfernung"
   gtt_text_watch_nearby_requires_location: "Legen Sie zuerst Ihren Standort auf der Karte oben fest, um dies zu aktivieren."
+  gtt_text_watch_nearby_privacy: "Sie werden als Beobachter dieser Tickets eingetragen. Personen, die Tickets anlegen und deren Beobachter sehen können, können so möglicherweise ungefähr herausfinden, wo Ihr Standort liegt."

@@ -16,6 +16,12 @@ module RedmineGtt
         GttMap.new json: as_geojson, layers: GttMapLayer.global.sorted
       end
 
+      # Where somebody is, or lives, is more sensitive than the profile, so it
+      # is not enough that the viewer may see the user.
+      def location_visible?(viewer = User.current)
+        viewer.admin? || (viewer.logged? && viewer == self)
+      end
+
       # The properties core's REST API gives to everybody who may see the user.
       GEOJSON_PROPERTIES = %i(
         id login firstname lastname created_on updated_on last_login_on

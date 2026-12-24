@@ -23,7 +23,7 @@ class AccessControlTest < Redmine::IntegrationTest
     @user.update_columns twofa_scheme: 'totp'
     @user.update! twofa_totp_key: 'SEED'
 
-    get "/users/#{@user.id}.geojson"
+    get "/users/#{@user.id}.geojson", headers: api_key(@user)
     assert_response :success
     feature = JSON.parse(response.body)
     assert_equal POINT, feature['geometry']['coordinates']
@@ -39,6 +39,44 @@ class AccessControlTest < Redmine::IntegrationTest
     assert_equal false, properties['admin']
     assert_equal User::STATUS_ACTIVE, properties['status']
     assert_empty properties.keys.grep(/twofa|passw|salt|auth/)
+  end
+
+  test 'user location should be visible to the user and to admins only' do
+    other = User.find_by_login 'dlopper'
+    [@user, User.find_by_login('admin')].each do |viewer|
+      get "/users/#{@user.id}.geojson", headers: api_key(viewer)
+      assert_response :success
+      get "/users/#{@user.id}.json", headers: api_key(viewer)
+      assert_equal POINT, JSON.parse(response.body).dig('user', 'geojson', 'geometry', 'coordinates')
+    end
+
+    [{}, api_key(other)].each do |headers|
+      get "/users/#{@user.id}.geojson", headers: headers
+      assert_response 404
+      get "/users/#{@user.id}.json", headers: headers
+      assert_response :success
+      user = JSON.parse(response.body)['user']
+      assert user.key?('geojson')
+      assert_nil user['geojson']
+      get "/users/#{@user.id}.xml", headers: headers
+      assert_not_includes response.body, '135.5'
+    end
+  end
+
+  test 'user profile should show the map to the user and to admins only' do
+    get "/users/#{@user.id}"
+    assert_response :success
+    assert_select '.ol-map', 0
+    assert_not_includes response.body, '135.5'
+
+    log_user 'dlopper', 'foo'
+    get "/users/#{@user.id}"
+    assert_response :success
+    assert_select '.ol-map', 0
+
+    log_user 'jsmith', 'jsmith'
+    get "/users/#{@user.id}"
+    assert_select '.ol-map', 1
   end
 
   test 'geojson of users that are not visible should not be found' do
@@ -111,5 +149,11 @@ class AccessControlTest < Redmine::IntegrationTest
       assert_response :success
       assert_select 'b#escaped', 0
     end
+  end
+
+  private
+
+  def api_key(user)
+    { 'X-Redmine-API-Key' => user.api_key }
   end
 end
