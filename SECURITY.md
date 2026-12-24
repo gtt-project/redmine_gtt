@@ -20,14 +20,20 @@ Please include:
 
 Problems in Redmine itself, or in another plugin, belong to those projects.
 
+This policy adds to the security policy of the GTT Project and does not replace
+it.
+
+## Supported versions
+
+Security fixes go to the latest release line only. Please update to the latest
+release before you report a problem, if you can.
+
 ## What the project considers in scope
 
 [`threat-model.md`](threat-model.md) describes what the plugin promises, what
-it does not promise, and which input it treats as untrusted. It is a **draft**:
-the maintainers have not confirmed it yet, and the open questions are in
-[`doc/threat-model-questions.md`](doc/threat-model-questions.md).
+it does not promise, and which input it treats as untrusted.
 
-Please report a problem even if the draft does not mention it, or if you are
+Please report a problem even if the model does not mention it, or if you are
 not sure that it is in scope.
 
 `threat-model.yaml` and `threat-model.json` are machine-readable copies. If
@@ -49,6 +55,3 @@ details.
 - **Known false alarm**: it matches an entry in section 1.15.
 - **Not covered yet**: the model is updated first, then the report is
   answered.
-
-While the model is a draft, a claim that is still an open question is never
-used to close a report.

@@ -1,19 +1,25 @@
-# Threat model: open questions
+# Threat model: questions and answers
 
-The draft of [`threat-model.md`](../threat-model.md) asks the maintainers 22
-questions in four waves. Each one has a proposed answer. Short replies are
-enough, for example "Q1 yes, Q2 no, because ...". The waves can be answered
-one at a time.
+The draft of [`threat-model.md`](../threat-model.md) asked the maintainers 22
+questions in four waves. Each one had a proposed answer.
 
 ## Answers
 
-None yet. The model stays a draft until every question is answered. When an
-answer arrives, it is recorded here and the matching tags in the model are
-changed.
+A maintainer answered all questions in December 2026 and accepted every
+proposed answer. Some answers go further than the question:
+
+- **Q5**: the stored location of a user is an exception to "whoever may see the
+  record". Only that user and administrators get it. Nearby watching stays as
+  it is, although watchers can hint at a location; the text next to the setting
+  says so (`nearby-watch-location-hint`).
+- **Q8**: the operator sets the limits, but the GeoJSON issue export follows
+  Redmine's export limit (`issue-export-limited`).
+- **Q10**: attributions are cleaned before they are shown, wherever they come
+  from. Links, images and simple formatting stay.
 
 ## The questions as asked
 
-These are the same texts as in section 1.18 of the model. The numbers do not
+These are the texts of section 1.18 of the draft. The numbers do not
 run in order inside a wave.
 
 ### Wave 1: scope, configuration, side effects, reporting

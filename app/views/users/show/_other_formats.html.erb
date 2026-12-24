@@ -1,4 +1,4 @@
-<% if gtt_module_active?(@project) %>
+<% if gtt_module_active?(@project) && @user.location_visible? %>
 <% other_formats_links do |f| %>
   <%= f.link_to 'GeoJSON', :url => params.permit(:format).merge({:format => 'geojson'}) %>
 <% end %>

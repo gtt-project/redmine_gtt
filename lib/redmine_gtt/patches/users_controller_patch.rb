@@ -19,10 +19,10 @@ module RedmineGtt
 
         if action_name == 'show' && @user
           gtt_inject_api_fields('user', 'users',
-            @user.id => { geojson: gtt_geojson_value(@user) })
+            @user.id => { geojson: gtt_user_location(@user) })
         elsif action_name == 'index' && @users
           extra = @users.each_with_object({}) do |user, hash|
-            hash[user.id] = { geojson: gtt_geojson_value(user) }
+            hash[user.id] = { geojson: gtt_user_location(user) }
           end
           gtt_inject_api_fields('user', 'users', extra)
         end
@@ -32,14 +32,23 @@ module RedmineGtt
         # core checks this in the action that the geojson format bypasses
         return render_404 unless @user.visible?
 
-        respond_to do |format|
-          format.geojson { send_data(
-            @user.as_geojson(include_properties: true).to_json,
-            :type => 'application/json; header=present',
-            :filename => "#{@user.login}.geojson")
-          }
-          format.any { super }
-        end
+        # Not respond_to: a client that accepts anything would get the GeoJSON
+        # format, because it would come first there.
+        return super unless request.format.ref == :geojson
+        return render_404 unless @user.location_visible?
+
+        send_data(
+          @user.as_geojson(include_properties: true).to_json,
+          type: 'application/json; header=present',
+          filename: "#{@user.login}.geojson"
+        )
+      end
+
+      private
+
+      # The key is always there, null also stands for "not visible to you".
+      def gtt_user_location(user)
+        gtt_geojson_value(user) if user.location_visible?
       end
     end
 

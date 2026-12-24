@@ -1,14 +1,14 @@
 # threat-model.yaml: derived index; the prose threat model (threat-model.md) is canonical.
 schema: threat-model-sidecar/v2
 project: redmine_gtt
-prose_version: threat-model.md@sha256:e9d616bc4f83c2c31962264c74fb2480603d9934484dee4b87cd87bf7c63870f
-model_status: unratified-draft
+prose_version: threat-model.md@sha256:1e4135fa99720e6c50c202eb514ebec6b2418b499b8d0b93d944bebb5eca1288
+model_status: accepted
 triage_policy: strict
 confidence:
-  documented: 30
-  maintainer: 0
-  inferred: 27
-  assumption: 109
+  documented: 29
+  maintainer: 151
+  inferred: 0
+  assumption: 0
 generation:
   model: Claude Opus 5.6 (claude-opus-5-6)
   effort: session-default
@@ -19,71 +19,71 @@ components:
   scope: in
   reachability_precondition: reachable from any request for a Redmine page or API answer that the plugin extends
   provenance:
-    kind: assumption
-    question_id: Q18
+    kind: maintainer
+    date: 2026-12
   x-reachability-provenance:
-    kind: assumption
-    question_id: Q1
+    kind: maintainer
+    date: 2026-12
 - name: geo-input
   scope: in
   reachability_precondition: reachable from request parameters and bodies, and from geometry that a Redmine user saved earlier
   provenance:
-    kind: assumption
-    question_id: Q18
+    kind: maintainer
+    date: 2026-12
   x-reachability-provenance:
-    kind: assumption
-    question_id: Q1
+    kind: maintainer
+    date: 2026-12
 - name: configuration
   scope: in
   reachability_precondition: reachable from accounts that hold the matching administrator right or project permission
   provenance:
-    kind: assumption
-    question_id: Q18
+    kind: maintainer
+    date: 2026-12
   x-reachability-provenance:
-    kind: assumption
-    question_id: Q1
+    kind: maintainer
+    date: 2026-12
 - name: map-client
   scope: in
   reachability_precondition: reachable from data in the page, from files and text the user enters, and from answers of the configured services
   provenance:
-    kind: assumption
-    question_id: Q18
+    kind: maintainer
+    date: 2026-12
   x-reachability-provenance:
-    kind: assumption
-    question_id: Q1
+    kind: maintainer
+    date: 2026-12
 - name: release-archive
   scope: in
   reachability_precondition: reachable only when a maintainer publishes a release
   provenance:
-    kind: assumption
-    question_id: Q18
+    kind: maintainer
+    date: 2026-12
   x-reachability-provenance:
-    kind: assumption
-    question_id: Q1
+    kind: maintainer
+    date: 2026-12
 - name: redmine-core
   scope: out
   reason: 'out of scope per §1.3: sign-in, permissions, visibility rules, REST API and page rendering, as implemented by Redmine itself; a separate project that this plugin extends'
   provenance:
-    kind: assumption
-    question_id: Q18
+    kind: maintainer
+    date: 2026-12
 - name: consumer-plugins
   scope: out
   reason: 'out of scope per §1.3: other plugins that call this plugin''s helpers or JavaScript extension points; separate projects with their own contracts'
   provenance:
-    kind: assumption
-    question_id: Q16
+    kind: maintainer
+    date: 2026-12
 - name: external-services
   scope: out
   reason: 'out of scope per §1.3: tile and style servers, geocoders and the Iconify API; run by third parties'
   provenance:
-    kind: assumption
-    question_id: Q18
+    kind: maintainer
+    date: 2026-12
 - name: tests-and-ci
   scope: out
   reason: 'out of scope per §1.3: test/, the *.test.ts files and .github/workflows/test-postgis.yml; development tooling that no production request reaches'
   provenance:
-    kind: assumption
-    question_id: Q18
+    kind: maintainer
+    date: 2026-12
 host_side_effects:
 - effect: child-processes
   stance: absent
@@ -93,8 +93,8 @@ host_side_effects:
   - configuration
   conditions: no process is started by the Ruby code in app/, lib/, config/, db/ or init.rb
   provenance:
-    kind: assumption
-    question_id: Q3
+    kind: maintainer
+    date: 2026-12
 - effect: network-sockets
   stance: absent
   components:
@@ -103,16 +103,16 @@ host_side_effects:
   - configuration
   conditions: the Ruby code opens no outbound connection
   provenance:
-    kind: assumption
-    question_id: Q3
+    kind: maintainer
+    date: 2026-12
 - effect: x-browser-requests
   stance: present
   components:
   - map-client
   conditions: the browser contacts the configured map and geocoder services; the icon search in the plugin settings contacts the Iconify API, whose address is fixed in the code
   provenance:
-    kind: assumption
-    question_id: Q3
+    kind: maintainer
+    date: 2026-12
 - effect: environment-reads
   stance: conditional
   components:
@@ -128,8 +128,8 @@ host_side_effects:
   - configuration
   conditions: geometry columns on issues, projects and users, map layers and their project links, project map rotation, plugin settings, a user preference and issue watchers
   provenance:
-    kind: assumption
-    question_id: Q3
+    kind: maintainer
+    date: 2026-12
 - effect: filesystem
   stance: absent
   components:
@@ -138,16 +138,16 @@ host_side_effects:
   - configuration
   conditions: no file is written at run time; one route reads a fixed source map path
   provenance:
-    kind: assumption
-    question_id: Q3
+    kind: maintainer
+    date: 2026-12
 - effect: x-browser-storage
   stance: present
   components:
   - map-client
   conditions: cookies remember the last map view and base map; the search control may keep recent searches in local storage
   provenance:
-    kind: assumption
-    question_id: Q3
+    kind: maintainer
+    date: 2026-12
 - effect: global-state
   stance: present
   components:
@@ -156,8 +156,8 @@ host_side_effects:
   - configuration
   conditions: the plugin patches Redmine classes, registers the geojson MIME alias and sets the RGeo factory for geometry columns
   provenance:
-    kind: assumption
-    question_id: Q3
+    kind: maintainer
+    date: 2026-12
 entry_points:
 - id: rest-and-page-reads
   component: geo-output
@@ -167,11 +167,22 @@ entry_points:
     control_kinds:
     - data
     - resource-name
-    obligation_id: grant-permissions-deliberately
-    caller_must_enforce: grant permissions only to roles that need them
+    caller_must_enforce: 'none: record-visibility'
     provenance:
-      kind: inferred
-      question_id: Q5
+      kind: maintainer
+      date: 2026-12
+- id: geojson-issue-export
+  component: geo-output
+  parameters:
+  - name: filters-and-format
+    attacker_controllable: true
+    control_kinds:
+    - data
+    - size
+    caller_must_enforce: 'none: issue-export-limited'
+    provenance:
+      kind: documented
+      source: doc/api.md, GeoJSON export of the issue list
 - id: issue-create-and-update
   component: geo-input
   parameters:
@@ -184,8 +195,8 @@ entry_points:
     obligation_id: apply-request-limits
     caller_must_enforce: set request limits in front of Redmine
     provenance:
-      kind: inferred
-      question_id: Q6
+      kind: maintainer
+      date: 2026-12
 - id: project-create-update-and-put-projects-id-settings-gtt
   component: geo-input
   parameters:
@@ -198,8 +209,8 @@ entry_points:
     obligation_id: apply-request-limits
     caller_must_enforce: set request limits in front of Redmine
     provenance:
-      kind: inferred
-      question_id: Q6
+      kind: maintainer
+      date: 2026-12
 - id: user-account-forms
   component: geo-input
   parameters:
@@ -227,11 +238,10 @@ entry_points:
     attacker_controllable: true
     control_kinds:
     - data
-    obligation_id: apply-request-limits
-    caller_must_enforce: set request limits in front of Redmine
+    caller_must_enforce: 'none: spatial-sql-values-quoted'
     provenance:
-      kind: inferred
-      question_id: Q9
+      kind: maintainer
+      date: 2026-12
 - id: project-list-rest
   component: geo-input
   parameters:
@@ -240,11 +250,10 @@ entry_points:
     control_kinds:
     - data
     - size
-    obligation_id: apply-request-limits
-    caller_must_enforce: set request limits in front of Redmine
+    caller_must_enforce: 'none: spatial-sql-values-quoted'
     provenance:
-      kind: inferred
-      question_id: Q9
+      kind: maintainer
+      date: 2026-12
 - id: project-gtt-settings
   component: configuration
   parameters:
@@ -255,8 +264,8 @@ entry_points:
     obligation_id: grant-permissions-deliberately
     caller_must_enforce: grant permissions only to roles that need them
     provenance:
-      kind: inferred
-      question_id: Q7
+      kind: maintainer
+      date: 2026-12
 - id: get-gtt-settings-json
   component: configuration
   parameters:
@@ -268,8 +277,8 @@ entry_points:
     obligation_id: grant-permissions-deliberately
     caller_must_enforce: grant permissions only to roles that need them
     provenance:
-      kind: inferred
-      question_id: Q7
+      kind: maintainer
+      date: 2026-12
 - id: gtt-map-layers-routes
   component: configuration
   parameters:
@@ -281,8 +290,8 @@ entry_points:
     obligation_id: review-configuration
     caller_must_enforce: enter only what the administrator trusts
     provenance:
-      kind: assumption
-      question_id: Q1
+      kind: maintainer
+      date: 2026-12
 - id: plugin-settings-page
   component: configuration
   parameters:
@@ -302,8 +311,8 @@ entry_points:
     obligation_id: review-configuration
     caller_must_enforce: enter only what the administrator trusts
     provenance:
-      kind: assumption
-      question_id: Q1
+      kind: maintainer
+      date: 2026-12
 - id: map-in-a-page
   component: map-client
   parameters:
@@ -323,8 +332,8 @@ entry_points:
     obligation_id: review-configuration
     caller_must_enforce: enter only what the administrator trusts
     provenance:
-      kind: assumption
-      question_id: Q1
+      kind: maintainer
+      date: 2026-12
 - id: geojson-upload-dialog
   component: map-client
   parameters:
@@ -336,8 +345,8 @@ entry_points:
     obligation_id: apply-request-limits
     caller_must_enforce: set request limits in front of Redmine
     provenance:
-      kind: inferred
-      question_id: Q8
+      kind: maintainer
+      date: 2026-12
 - id: answers-of-configured-services
   component: map-client
   parameters:
@@ -349,8 +358,8 @@ entry_points:
     obligation_id: review-configuration
     caller_must_enforce: enter only what the administrator trusts
     provenance:
-      kind: assumption
-      question_id: Q1
+      kind: maintainer
+      date: 2026-12
 - id: release-event
   component: release-archive
   parameters:
@@ -362,8 +371,8 @@ entry_points:
     obligation_id: protect-release-rights
     caller_must_enforce: limit who can publish releases
     provenance:
-      kind: assumption
-      question_id: Q1
+      kind: maintainer
+      date: 2026-12
 - id: get-plugin-assets-redmine-gtt-javascripts-index-js-map
   component: geo-output
   parameters:
@@ -371,10 +380,10 @@ entry_points:
     attacker_controllable: false
     control_kinds:
     - resource-name
-    caller_must_enforce: 'none: fixed-path'
+    caller_must_enforce: 'none: source-map-path-fixed'
     provenance:
-      kind: assumption
-      question_id: Q3
+      kind: maintainer
+      date: 2026-12
 contract_dimensions:
 - component: geo-output
   dimension: numeric-domain
@@ -397,50 +406,60 @@ contract_dimensions:
   status: not-applicable
   conditions: output is a tree built from one record or list
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: geo-output
   dimension: callback-execution
   status: not-applicable
   conditions: takes no code
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: geo-output
   dimension: serialization-reconstruction
   status: not-applicable
   conditions: writes GeoJSON, rebuilds no objects
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: geo-output
   dimension: reference-lifecycle
   status: not-applicable
   conditions: managed runtime, no handles
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: geo-output
   dimension: concurrency-reentrancy
   status: not-applicable
   conditions: no state shared between requests
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: geo-output
   dimension: resource-complexity
-  status: unresolved
-  conditions: 'proposed: limits are left to Redmine and the web server'
+  status: disclaimed
+  conditions: limits are left to Redmine and the web server; only the GeoJSON issue export has one, see issue-export-limited
+  property_id: plugin-request-limits
   provenance:
-    kind: inferred
-    question_id: Q8
+    kind: maintainer
+    date: 2026-12
 - component: geo-output
   dimension: x-record-visibility
-  status: unresolved
-  conditions: 'proposed: output follows Redmine''s visibility rules'
+  status: claimed
+  conditions: output follows Redmine's visibility rules
+  property_id: record-visibility
   provenance:
-    kind: inferred
-    question_id: Q5
+    kind: maintainer
+    date: 2026-12
+- component: geo-output
+  dimension: x-user-location
+  status: claimed
+  conditions: only the user and administrators get the stored location
+  property_id: user-location-restricted
+  provenance:
+    kind: maintainer
+    date: 2026-12
 - component: geo-input
   dimension: numeric-domain
   status: claimed
@@ -455,128 +474,141 @@ contract_dimensions:
   conditions: adding nearby watchers is a side step of saving an issue
   property_id: nearby-watch-nonfatal
   provenance:
-    kind: inferred
-    question_id: Q20
+    kind: maintainer
+    date: 2026-12
 - component: geo-input
   dimension: recursive-cyclic-topology
-  status: unresolved
-  conditions: 'proposed: limits are left to Redmine and the parsers'
+  status: disclaimed
+  conditions: limits are left to Redmine and the parsers
+  property_id: plugin-request-limits
   provenance:
-    kind: inferred
-    question_id: Q8
+    kind: maintainer
+    date: 2026-12
 - component: geo-input
   dimension: callback-execution
   status: not-applicable
   conditions: takes no code
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: geo-input
   dimension: serialization-reconstruction
   status: not-applicable
   conditions: GeoJSON is read as data; no Ruby object format is accepted
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: geo-input
   dimension: reference-lifecycle
   status: not-applicable
   conditions: managed runtime, no handles
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: geo-input
   dimension: concurrency-reentrancy
   status: not-applicable
   conditions: geometry is saved with the record, under Redmine's own locking
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: geo-input
   dimension: resource-complexity
-  status: unresolved
-  conditions: 'proposed: limits are left to Redmine and the web server'
+  status: disclaimed
+  conditions: limits are left to Redmine and the web server
+  property_id: plugin-request-limits
   provenance:
-    kind: inferred
-    question_id: Q8
+    kind: maintainer
+    date: 2026-12
 - component: geo-input
   dimension: x-sql-construction
   status: claimed
-  conditions: distance values
+  conditions: every query the plugin builds
   property_id: spatial-sql-values-quoted
   provenance:
-    kind: documented
-    source: lib/redmine_gtt/patches/issue_query_patch.rb DISTANCE_OPERATORS and distance_query comments
+    kind: maintainer
+    date: 2026-12
 - component: geo-input
   dimension: x-write-authorization
-  status: unresolved
-  conditions: 'proposed: writing geometry needs the right to edit the record'
+  status: claimed
+  conditions: writing geometry needs the right to edit the record
+  property_id: geometry-write-authorized
   provenance:
-    kind: inferred
-    question_id: Q6
+    kind: maintainer
+    date: 2026-12
+- component: geo-input
+  dimension: x-location-inference
+  status: disclaimed
+  conditions: nearby watchers are visible like every other watcher
+  property_id: nearby-watch-location-hint
+  provenance:
+    kind: maintainer
+    date: 2026-12
 - component: configuration
   dimension: numeric-domain
   status: not-applicable
   conditions: numbers here are map defaults
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: configuration
   dimension: failure-atomicity
-  status: unresolved
-  conditions: 'proposed: a settings form is saved as a whole'
+  status: claimed
+  conditions: a settings form is saved as a whole
+  property_id: settings-saved-as-whole
   provenance:
-    kind: inferred
-    question_id: Q22
+    kind: maintainer
+    date: 2026-12
 - component: configuration
   dimension: recursive-cyclic-topology
   status: not-applicable
   conditions: option JSON is stored as data
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: configuration
   dimension: callback-execution
   status: not-applicable
   conditions: takes no code
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: configuration
   dimension: serialization-reconstruction
   status: not-applicable
   conditions: options are JSON; no Ruby object format is accepted
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: configuration
   dimension: reference-lifecycle
   status: not-applicable
   conditions: managed runtime, no handles
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: configuration
   dimension: concurrency-reentrancy
   status: not-applicable
   conditions: no state shared between requests
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: configuration
   dimension: resource-complexity
   status: not-applicable
   conditions: written by trusted roles, small in size
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: configuration
   dimension: x-authorization
-  status: unresolved
-  conditions: 'proposed: administrator for layers and settings, project permission for project settings and the settings endpoint'
+  status: claimed
+  conditions: administrator for layers and settings, project permission for project settings and the settings endpoint
+  property_id: configuration-authorized
   provenance:
-    kind: inferred
-    question_id: Q7
+    kind: maintainer
+    date: 2026-12
 - component: configuration
   dimension: x-markup-sanitization
   status: claimed
@@ -590,8 +622,8 @@ contract_dimensions:
   status: not-applicable
   conditions: coordinates are display and form values
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: map-client
   dimension: failure-atomicity
   status: claimed
@@ -605,43 +637,44 @@ contract_dimensions:
   status: not-applicable
   conditions: GeoJSON is a tree
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: map-client
   dimension: callback-execution
   status: not-applicable
   conditions: registries take code only from scripts already in the page
   provenance:
-    kind: assumption
-    question_id: Q16
+    kind: maintainer
+    date: 2026-12
 - component: map-client
   dimension: serialization-reconstruction
   status: not-applicable
   conditions: reads GeoJSON, WMTS capabilities in XML, vector tiles and, when a layer is set up for them, other OpenLayers formats such as KML and GPX; all of them are data formats
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: map-client
   dimension: reference-lifecycle
   status: not-applicable
   conditions: managed runtime, no handles
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: map-client
   dimension: concurrency-reentrancy
   status: not-applicable
   conditions: single browser thread
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: map-client
   dimension: resource-complexity
-  status: unresolved
-  conditions: 'proposed: limits are left to the browser'
+  status: disclaimed
+  conditions: limits are left to the browser
+  property_id: plugin-request-limits
   provenance:
-    kind: inferred
-    question_id: Q8
+    kind: maintainer
+    date: 2026-12
 - component: map-client
   dimension: x-popup-text
   status: claimed
@@ -652,75 +685,76 @@ contract_dimensions:
     source: src/components/gtt-client/openlayers/popover.ts escaping comment
 - component: map-client
   dimension: x-content-as-data
-  status: unresolved
-  conditions: 'proposed: text is shown as text'
+  status: claimed
+  conditions: text is shown as text
+  property_id: text-shown-as-text
   provenance:
-    kind: inferred
-    question_id: Q10
+    kind: maintainer
+    date: 2026-12
 - component: map-client
   dimension: x-outbound-requests
   status: disclaimed
   conditions: requests to configured services
   property_id: third-party-request-privacy
   provenance:
-    kind: inferred
-    question_id: Q12
+    kind: maintainer
+    date: 2026-12
 - component: release-archive
   dimension: numeric-domain
   status: not-applicable
   conditions: files only
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: release-archive
   dimension: failure-atomicity
   status: not-applicable
   conditions: a failed job attaches nothing or can be run again
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: release-archive
   dimension: recursive-cyclic-topology
   status: not-applicable
   conditions: files only
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: release-archive
   dimension: callback-execution
   status: not-applicable
   conditions: runs only the repository's own build
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: release-archive
   dimension: serialization-reconstruction
   status: not-applicable
   conditions: files only
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: release-archive
   dimension: reference-lifecycle
   status: not-applicable
   conditions: files only
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: release-archive
   dimension: concurrency-reentrancy
   status: not-applicable
   conditions: one job per release
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: release-archive
   dimension: resource-complexity
   status: not-applicable
   conditions: runs once per release
   provenance:
-    kind: assumption
-    question_id: Q19
+    kind: maintainer
+    date: 2026-12
 - component: release-archive
   dimension: x-archive-contents
   status: claimed
@@ -734,47 +768,47 @@ outputs:
   channel: rest-answers-and-geojson-exports
   taint: same-as-input
   taint_provenance:
-    kind: inferred
-    question_id: Q5
+    kind: maintainer
+    date: 2026-12
   invariants:
   - id: rest-answers-and-geojson-exports-invariant
-    statement: REST fields are added to the answer that Redmine rendered; Redmine's templates are not replaced, and an error while the prepared fields are inserted leaves the original answer (lib/redmine_gtt/patches/api_geometry_injection.rb:59)
-    property_id: core-response-preserved
+    statement: geometry and the other fields the plugin adds to issues and projects reach only those who may see the record under Redmine's visibility rules. The formats the plugin adds follow the same rules as Redmine's own formats
+    property_id: record-visibility
     provenance:
-      kind: documented
-      source: lib/redmine_gtt/patches/api_geometry_injection.rb module comment
+      kind: maintainer
+      date: 2026-12
   downstream_must_not_assume:
   - id: rest-answers-and-geojson-exports-assumptions
     statement: that a location is correct, or that text is ready for use in HTML
     provenance:
-      kind: inferred
-      question_id: Q5
+      kind: maintainer
+      date: 2026-12
 - component: configuration
   channel: get-gtt-settings-json
   taint: same-as-input
   taint_provenance:
-    kind: assumption
-    question_id: Q11
+    kind: maintainer
+    date: 2026-12
   invariants: []
   downstream_must_not_assume:
   - id: get-gtt-settings-json-assumptions
     statement: that option values are secrets
     provenance:
-      kind: assumption
-      question_id: Q11
+      kind: maintainer
+      date: 2026-12
 - component: geo-output
   channel: map-data-in-page-attributes
   taint: same-as-input
   taint_provenance:
-    kind: inferred
-    question_id: Q11
+    kind: maintainer
+    date: 2026-12
   invariants: []
   downstream_must_not_assume:
   - id: map-data-in-page-attributes-assumptions
     statement: that values in the page are hidden from the reader
     provenance:
-      kind: inferred
-      question_id: Q11
+      kind: maintainer
+      date: 2026-12
 - component: configuration
   channel: result-of-the-tracker-icon-sanitizer
   taint: sanitized
@@ -783,7 +817,7 @@ outputs:
     source: lib/redmine_gtt/svg_sanitizer.rb module comment
   invariants:
   - id: result-of-the-tracker-icon-sanitizer-invariant
-    statement: 'when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:64)'
+    statement: 'when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:65)'
     property_id: svg-static-allowlist
     provenance:
       kind: documented
@@ -802,7 +836,7 @@ outputs:
     source: src/components/gtt-client/openlayers/popover.ts escaping comment
   invariants:
   - id: popup-in-the-map-invariant
-    statement: the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:66)
+    statement: the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:61)
     property_id: popup-subject-escaped
     provenance:
       kind: documented
@@ -817,21 +851,21 @@ outputs:
   channel: browser-requests-to-services
   taint: same-as-input
   taint_provenance:
-    kind: inferred
-    question_id: Q12
+    kind: maintainer
+    date: 2026-12
   invariants: []
   downstream_must_not_assume:
   - id: browser-requests-to-services-assumptions
     statement: that the service learns nothing about the user
     provenance:
-      kind: inferred
-      question_id: Q12
+      kind: maintainer
+      date: 2026-12
 - component: release-archive
   channel: release-archive
   taint: constrained
   taint_provenance:
-    kind: assumption
-    question_id: Q15
+    kind: maintainer
+    date: 2026-12
   invariants:
   - id: release-archive-invariant
     statement: the archive holds the tracked files of the release tag plus the assets built from them with the locked dependencies (workflow steps Build assets and Create plugin archive)
@@ -843,8 +877,8 @@ outputs:
   - id: release-archive-assumptions
     statement: that the archive carries a project signature
     provenance:
-      kind: assumption
-      question_id: Q15
+      kind: maintainer
+      date: 2026-12
 adversaries:
 - name: anonymous-visitor
   scope: in
@@ -855,8 +889,8 @@ adversaries:
   goals:
   - info-leak
   provenance:
-    kind: assumption
-    question_id: Q1
+    kind: maintainer
+    date: 2026-12
 - name: signed-in-user
   scope: in
   capabilities:
@@ -870,8 +904,8 @@ adversaries:
   - privilege-escalation
   - denial-of-service
   provenance:
-    kind: assumption
-    question_id: Q1
+    kind: maintainer
+    date: 2026-12
 - name: project-manager
   scope: in
   capabilities:
@@ -881,8 +915,8 @@ adversaries:
   goals:
   - privilege-escalation
   provenance:
-    kind: assumption
-    question_id: Q1
+    kind: maintainer
+    date: 2026-12
 - name: service-operator
   scope: in
   capabilities:
@@ -892,8 +926,8 @@ adversaries:
   goals:
   - info-leak
   provenance:
-    kind: assumption
-    question_id: Q1
+    kind: maintainer
+    date: 2026-12
 - name: administrator-and-host
   scope: out
   capabilities:
@@ -901,8 +935,8 @@ adversaries:
   excluded_capabilities: []
   goals: []
   provenance:
-    kind: assumption
-    question_id: Q1
+    kind: maintainer
+    date: 2026-12
 - name: release-maintainer
   scope: out
   capabilities:
@@ -910,8 +944,8 @@ adversaries:
   excluded_capabilities: []
   goals: []
   provenance:
-    kind: assumption
-    question_id: Q1
+    kind: maintainer
+    date: 2026-12
 dependency_policy:
   zero_runtime_dependencies: false
   provenance:
@@ -928,8 +962,8 @@ dependencies:
   covered_here: false
   violation_disposition: 'OUT-OF-MODEL: dependency-contract'
   provenance:
-    kind: assumption
-    question_id: Q14
+    kind: maintainer
+    date: 2026-12
 - name: postgresql-postgis
   relied_on_for: geometry storage and correct, memory-safe spatial functions
   relied_on_properties:
@@ -940,8 +974,8 @@ dependencies:
   covered_here: false
   violation_disposition: 'OUT-OF-MODEL: dependency-contract'
   provenance:
-    kind: assumption
-    question_id: Q14
+    kind: maintainer
+    date: 2026-12
 - name: rgeo-gems
   relied_on_for: rgeo, rgeo-geojson, rgeo-activerecord and the PostGIS adapter parse and store geometry
   relied_on_properties:
@@ -952,8 +986,8 @@ dependencies:
   covered_here: false
   violation_disposition: 'OUT-OF-MODEL: dependency-contract'
   provenance:
-    kind: assumption
-    question_id: Q14
+    kind: maintainer
+    date: 2026-12
 - name: nokogiri-deface
   relied_on_for: XML parsing for icons and answers; view changes
   relied_on_properties:
@@ -964,8 +998,8 @@ dependencies:
   covered_here: false
   violation_disposition: 'OUT-OF-MODEL: dependency-contract'
   provenance:
-    kind: assumption
-    question_id: Q14
+    kind: maintainer
+    date: 2026-12
 - name: openlayers-libraries
   relied_on_for: ol, ol-ext and ol-mapbox-style draw maps and controls
   relied_on_properties:
@@ -976,8 +1010,8 @@ dependencies:
   covered_here: false
   violation_disposition: 'OUT-OF-MODEL: dependency-contract'
   provenance:
-    kind: assumption
-    question_id: Q14
+    kind: maintainer
+    date: 2026-12
 - name: dompurify
   relied_on_for: sanitizing SVG before the icon picker shows it
   relied_on_properties:
@@ -988,13 +1022,13 @@ dependencies:
   covered_here: false
   violation_disposition: 'OUT-OF-MODEL: dependency-contract'
   provenance:
-    kind: assumption
-    question_id: Q14
+    kind: maintainer
+    date: 2026-12
 build_policy:
   security_relevant_flags_present: false
   provenance:
-    kind: assumption
-    question_id: Q2
+    kind: maintainer
+    date: 2026-12
 build_flags:
 - name: gtt-project-module
   default: off per project
@@ -1002,32 +1036,32 @@ build_flags:
   maintainer_stance: supported
   affects_properties: []
   provenance:
-    kind: assumption
-    question_id: Q2
+    kind: maintainer
+    date: 2026-12
 - name: redmine-rest-web-service
   default: off in Redmine
   security_relevant: false
   maintainer_stance: supported
   affects_properties: []
   provenance:
-    kind: assumption
-    question_id: Q2
+    kind: maintainer
+    date: 2026-12
 - name: enable-geocoding-on-map
   default: 'off'
   security_relevant: false
   maintainer_stance: supported
   affects_properties: []
   provenance:
-    kind: assumption
-    question_id: Q2
+    kind: maintainer
+    date: 2026-12
 - name: enable-geojson-upload-on-issue-map
   default: 'off'
   security_relevant: false
   maintainer_stance: supported
   affects_properties: []
   provenance:
-    kind: assumption
-    question_id: Q2
+    kind: maintainer
+    date: 2026-12
 - name: geojson-precision
   default: '6'
   security_relevant: false
@@ -1037,17 +1071,61 @@ build_flags:
     kind: documented
     source: lib/redmine_gtt.rb DEFAULT_GEOJSON_PRECISION comment
 properties_claimed:
+- id: record-visibility
+  kind: confidentiality
+  components:
+  - geo-output
+  tier: security-critical
+  conditions: 'geometry and the other fields the plugin adds to issues and projects reach only those who may see the record under Redmine''s visibility rules. The formats the plugin adds follow the same rules as Redmine''s own formats. Boundary: fields and formats the plugin adds for issues, projects and users. Voided by: no setting of the plugin changes this; Redmine''s roles decide who may see a record'
+  violation_symptoms:
+  - info-leak
+  provenance:
+    kind: maintainer
+    date: 2026-12
+- id: user-location-restricted
+  kind: confidentiality
+  components:
+  - geo-output
+  tier: security-critical
+  conditions: 'the stored location of a user is given only to that user and to administrators, in pages, in the REST API and as GeoJSON (lib/redmine_gtt/patches/user_patch.rb:21). Boundary: the stored location; what the list of watchers hints at is nearby-watch-location-hint. Voided by: another plugin that reads the stored location and gives it to others'
+  violation_symptoms:
+  - info-leak
+  provenance:
+    kind: maintainer
+    date: 2026-12
+- id: geometry-write-authorized
+  kind: integrity
+  components:
+  - geo-input
+  tier: security-critical
+  conditions: 'writing geometry needs the right to edit the record: adding or editing issues for an issue, editing the project or manage_gtt_settings for a boundary, and being the user or an administrator for a user location. Boundary: geometry written through Redmine''s forms, REST API and the project map settings. Voided by: no setting of the plugin changes this; Redmine''s roles decide who may edit a record'
+  violation_symptoms:
+  - privilege-escalation
+  provenance:
+    kind: maintainer
+    date: 2026-12
+- id: configuration-authorized
+  kind: integrity
+  components:
+  - configuration
+  tier: security-critical
+  conditions: 'only administrators change map layers and plugin settings; project map settings need manage_gtt_settings, and GET /gtt/settings.json needs view_gtt_settings. Boundary: the plugin''s own settings pages and endpoint. Voided by: no setting changes this; administrators decide which roles hold the permissions'
+  violation_symptoms:
+  - privilege-escalation
+  provenance:
+    kind: maintainer
+    date: 2026-12
 - id: spatial-sql-values-quoted
   kind: integrity
   components:
   - geo-input
   tier: security-critical
-  conditions: 'request values in the distance filter reach SQL only as numbers that Rails has quoted, and only the operators =, >=, <=, between, any and none are accepted (lib/redmine_gtt/patches/issue_query_patch.rb:80, lib/redmine_gtt/patches/issue_query_patch.rb:143). Boundary: distance filter. Voided by: no setting changes this'
+  conditions: 'request values reach the SQL of every query that the plugin builds (distance, bbox, contains, nearby watchers) only as values that Rails has quoted. The distance filter accepts only the operators =, >=, <=, between, any and none (lib/redmine_gtt/patches/issue_query_patch.rb:80, lib/redmine_gtt/patches/issue_query_patch.rb:143). Boundary: every query built by the plugin. Voided by: no setting changes this'
   violation_symptoms:
   - x-sql-injection
   provenance:
-    kind: documented
-    source: lib/redmine_gtt/patches/issue_query_patch.rb DISTANCE_OPERATORS and distance_query comments
+    kind: maintainer
+    date: 2026-12
 - id: nearby-watch-visible-only
   kind: confidentiality
   components:
@@ -1079,8 +1157,8 @@ properties_claimed:
   violation_symptoms:
   - wrong-output
   provenance:
-    kind: inferred
-    question_id: Q20
+    kind: maintainer
+    date: 2026-12
 - id: core-response-preserved
   kind: correctness
   components:
@@ -1108,7 +1186,7 @@ properties_claimed:
   components:
   - configuration
   tier: security-critical
-  conditions: 'when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:64). Boundary: output of the sanitizer, used as XML or as an image. Voided by: no setting changes this'
+  conditions: 'when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:65). Boundary: output of the sanitizer, used as XML or as an image. Voided by: no setting changes this'
   violation_symptoms:
   - x-active-content
   provenance:
@@ -1119,7 +1197,7 @@ properties_claimed:
   components:
   - map-client
   tier: security-critical
-  conditions: 'the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:66). Boundary: the built-in popup. Voided by: no setting changes this; page scripts that replace the popup are outside it'
+  conditions: 'the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:61). Boundary: the built-in popup. Voided by: no setting changes this; page scripts that replace the popup are outside it'
   violation_symptoms:
   - x-script-injection
   provenance:
@@ -1147,6 +1225,50 @@ properties_claimed:
   provenance:
     kind: documented
     source: .github/workflows/release.yml header comment
+- id: text-shown-as-text
+  kind: output-sanitization
+  components:
+  - map-client
+  tier: security-critical
+  conditions: 'text from records, files and external services is shown as text. Search results keep only simple formatting, and layer attributions keep only links, images and simple formatting (src/components/gtt-client/openlayers/attribution.ts:10). Boundary: text placed in the page by the map client. Voided by: no setting changes this; page scripts of other plugins are outside it'
+  violation_symptoms:
+  - x-script-injection
+  provenance:
+    kind: maintainer
+    date: 2026-12
+- id: settings-saved-as-whole
+  kind: correctness
+  components:
+  - configuration
+  tier: correctness-only
+  conditions: 'a settings form is saved as a whole or not at all. Boundary: one settings form. Voided by: no setting changes this'
+  violation_symptoms:
+  - wrong-output
+  provenance:
+    kind: maintainer
+    date: 2026-12
+- id: issue-export-limited
+  kind: resource-bound
+  components:
+  - geo-output
+  tier: correctness-only
+  conditions: 'the GeoJSON issue export never holds more issues than Redmine''s setting for the export limit allows. The threshold is that number of issues. Boundary: the GeoJSON export of the issue list. Voided by: an administrator raises the limit'
+  violation_symptoms:
+  - x-excess-work
+  provenance:
+    kind: maintainer
+    date: 2026-12
+- id: source-map-path-fixed
+  kind: integrity
+  components:
+  - geo-output
+  tier: security-critical
+  conditions: 'the route for the source map reads one fixed file; no value from the request reaches the file system. Boundary: the source map route. Voided by: no setting changes this'
+  violation_symptoms:
+  - info-leak
+  provenance:
+    kind: maintainer
+    date: 2026-12
 properties_disclaimed:
 - id: precision-is-not-anonymity
   components:
@@ -1155,8 +1277,8 @@ properties_disclaimed:
   tier: security-critical
   false_friend: true
   provenance:
-    kind: assumption
-    question_id: Q13
+    kind: maintainer
+    date: 2026-12
 - id: client-configuration-secrecy
   components:
   - configuration
@@ -1166,8 +1288,8 @@ properties_disclaimed:
   tier: security-critical
   false_friend: false
   provenance:
-    kind: inferred
-    question_id: Q11
+    kind: maintainer
+    date: 2026-12
 - id: third-party-request-privacy
   components:
   - map-client
@@ -1175,8 +1297,8 @@ properties_disclaimed:
   tier: security-critical
   false_friend: false
   provenance:
-    kind: inferred
-    question_id: Q12
+    kind: maintainer
+    date: 2026-12
 - id: location-truth
   components:
   - geo-input
@@ -1184,8 +1306,8 @@ properties_disclaimed:
   tier: correctness-only
   false_friend: false
   provenance:
-    kind: assumption
-    question_id: Q13
+    kind: maintainer
+    date: 2026-12
 - id: boundary-is-not-access-control
   components:
   - geo-input
@@ -1194,8 +1316,8 @@ properties_disclaimed:
   tier: correctness-only
   false_friend: true
   provenance:
-    kind: assumption
-    question_id: Q13
+    kind: maintainer
+    date: 2026-12
 - id: service-quality
   components:
   - map-client
@@ -1203,8 +1325,8 @@ properties_disclaimed:
   tier: correctness-only
   false_friend: false
   provenance:
-    kind: assumption
-    question_id: Q12
+    kind: maintainer
+    date: 2026-12
 - id: archive-signature
   components:
   - release-archive
@@ -1212,8 +1334,28 @@ properties_disclaimed:
   tier: security-critical
   false_friend: false
   provenance:
-    kind: assumption
-    question_id: Q15
+    kind: maintainer
+    date: 2026-12
+- id: plugin-request-limits
+  components:
+  - geo-output
+  - geo-input
+  - map-client
+  conditions: Limits of its own for the size and nesting of geometry and for the amount of work. Redmine, the parsers, the web server and the browser set them. every input except the number of issues in the GeoJSON export, see issue-export-limited
+  tier: security-critical
+  false_friend: false
+  provenance:
+    kind: maintainer
+    date: 2026-12
+- id: nearby-watch-location-hint
+  components:
+  - geo-input
+  conditions: Secrecy of the rough location of a user who turns on nearby watching. The user becomes a normal watcher, so people who can see watchers may work out roughly where the location is, especially if they can also create or move issues. covers only users who turned it on; the text next to the setting says so. The stored location itself stays under user-location-restricted
+  tier: security-critical
+  false_friend: true
+  provenance:
+    kind: maintainer
+    date: 2026-12
 downstream_responsibilities:
 - id: grant-permissions-deliberately
   component: configuration
@@ -1221,24 +1363,24 @@ downstream_responsibilities:
   enforces:
   - grant-permissions-deliberately
   provenance:
-    kind: assumption
-    question_id: Q7
+    kind: maintainer
+    date: 2026-12
 - id: apply-request-limits
   component: geo-input
   statement: 'Set limits in front of Redmine: request size, time and rate'
   enforces:
   - apply-request-limits
   provenance:
-    kind: assumption
-    question_id: Q8
+    kind: maintainer
+    date: 2026-12
 - id: restrict-client-keys
   component: map-client
   statement: Restrict every API key at the provider (allowed sites, allowed API, quota) and use a key made only for the browser
   enforces:
   - client-configuration-secrecy
   provenance:
-    kind: assumption
-    question_id: Q11
+    kind: maintainer
+    date: 2026-12
 - id: review-configuration
   component: configuration
   statement: Choose services you trust, or run your own, and tell users which services their browser contacts
@@ -1246,40 +1388,40 @@ downstream_responsibilities:
   - review-configuration
   - third-party-request-privacy
   provenance:
-    kind: assumption
-    question_id: Q12
+    kind: maintainer
+    date: 2026-12
 - id: keep-versions-current
   component: release-archive
   statement: Update the plugin, Redmine and PostGIS. The JavaScript libraries are inside the plugin bundle, so they are updated with the plugin
   enforces:
   - release-archive-contents
   provenance:
-    kind: assumption
-    question_id: Q14
+    kind: maintainer
+    date: 2026-12
 - id: download-from-the-release-page
   component: release-archive
   statement: Download archives only from the project's GitHub release page
   enforces:
   - archive-signature
   provenance:
-    kind: assumption
-    question_id: Q15
+    kind: maintainer
+    date: 2026-12
 - id: treat-output-as-untrusted
   component: geo-output
   statement: 'API clients: escape text and check geometry before use; treat a location as a claim'
   enforces:
   - location-truth
   provenance:
-    kind: assumption
-    question_id: Q13
+    kind: maintainer
+    date: 2026-12
 - id: protect-release-rights
   component: release-archive
   statement: 'Maintainers: limit who can publish releases'
   enforces:
   - protect-release-rights
   provenance:
-    kind: assumption
-    question_id: Q15
+    kind: maintainer
+    date: 2026-12
 known_misuses:
 - id: server-key-in-the-browser
   components:
@@ -1288,24 +1430,32 @@ known_misuses:
   pattern: Entering a server-side API key in geocoder or layer options.
   safer_alternative: use a browser key restricted at the provider
   provenance:
-    kind: assumption
-    question_id: Q11
+    kind: maintainer
+    date: 2026-12
 - id: precision-as-privacy
   components:
   - geo-output
   pattern: Lowering geojson_precision to protect a sensitive place.
   safer_alternative: do not store the exact place, or limit who sees the record
   provenance:
-    kind: assumption
-    question_id: Q13
+    kind: maintainer
+    date: 2026-12
 - id: boundary-as-permission
   components:
   - geo-input
   pattern: Using a project boundary to separate teams.
   safer_alternative: use separate projects and roles
   provenance:
-    kind: assumption
-    question_id: Q13
+    kind: maintainer
+    date: 2026-12
+- id: nearby-watch-at-a-private-place
+  components:
+  - geo-input
+  pattern: Turning on nearby watching with the exact position of a home.
+  safer_alternative: set a location near the place instead, or leave nearby watching off
+  provenance:
+    kind: maintainer
+    date: 2026-12
 known_non_findings:
 - id: distance-sql-fragment
   components:

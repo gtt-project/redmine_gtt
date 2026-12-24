@@ -31,6 +31,8 @@
           disabled: !location_set %>
     <%= RedmineGtt::DistanceUnit.current %>
   </p>
+  <%# Watchers are visible to others, so the choice has to be an informed one. %>
+  <p><em class="info"><%= l(:gtt_text_watch_nearby_privacy) %></em></p>
   <% unless location_set %>
     <p><em class="info"><%= l(:gtt_text_watch_nearby_requires_location) %></em></p>
   <% end %>

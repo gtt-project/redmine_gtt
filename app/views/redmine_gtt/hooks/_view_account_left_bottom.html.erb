@@ -1,4 +1,4 @@
-<% if @user.geom %>
+<% if @user.geom && @user.location_visible? %>
   <h3><%= l(:label_user_map) %></h3>
   <%= map_tag map: @user.map, bounds: nil %>
 <% end %>

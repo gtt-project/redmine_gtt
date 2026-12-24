@@ -19,15 +19,15 @@ class AccessControlTest < Redmine::IntegrationTest
     @user.update_attribute :geojson, point_geojson(POINT)
   end
 
-  test 'user geojson should contain the public properties only' do
+  test 'users should see no credentials in their own geojson' do
     @user.update_columns twofa_scheme: 'totp'
     @user.update! twofa_totp_key: 'SEED'
 
-    get "/users/#{@user.id}.geojson"
+    get "/users/#{@user.id}.geojson", headers: api_key(@user)
     assert_response :success
     feature = JSON.parse(response.body)
     assert_equal POINT, feature['geometry']['coordinates']
-    assert_equal %w(created_on firstname id last_login_on lastname login updated_on),
+    assert_equal %w(admin created_on firstname id last_login_on lastname login updated_on),
       feature['properties'].keys.sort
     assert_not_includes response.body, 'SEED'
   end
@@ -39,6 +39,76 @@ class AccessControlTest < Redmine::IntegrationTest
     assert_equal false, properties['admin']
     assert_equal User::STATUS_ACTIVE, properties['status']
     assert_empty properties.keys.grep(/twofa|passw|salt|auth/)
+  end
+
+  test 'user location should be visible to the user and to admins only' do
+    other = User.find_by_login 'dlopper'
+    [@user, User.find_by_login('admin')].each do |viewer|
+      get "/users/#{@user.id}.geojson", headers: api_key(viewer)
+      assert_response :success
+      get "/users/#{@user.id}.json", headers: api_key(viewer)
+      assert_equal POINT, JSON.parse(response.body).dig('user', 'geojson', 'geometry', 'coordinates')
+    end
+
+    [{}, api_key(other)].each do |headers|
+      get "/users/#{@user.id}.geojson", headers: headers
+      assert_response 404
+      get "/users/#{@user.id}.json", headers: headers
+      assert_response :success
+      user = JSON.parse(response.body)['user']
+      assert user.key?('geojson')
+      assert_nil user['geojson']
+      get "/users/#{@user.id}.xml", headers: headers
+      assert_response :success
+      assert_not_includes response.body, '135.5'
+    end
+  end
+
+  test 'user profile should show the map to the user and to admins only' do
+    get "/users/#{@user.id}"
+    assert_response :success
+    assert_select '.ol-map', 0
+    assert_not_includes response.body, '135.5'
+
+    log_user 'dlopper', 'foo'
+    get "/users/#{@user.id}"
+    assert_response :success
+    assert_select '.ol-map', 0
+
+    [%w(jsmith jsmith), %w(admin admin)].each do |login, password|
+      reset!
+      log_user login, password
+      get "/users/#{@user.id}"
+      assert_select '.ol-map', 1
+    end
+  end
+
+  test 'map rotation should need the permission for the gtt settings' do
+    project = Project.find 1
+    project.enabled_module_names |= ['gtt']
+    role = Role.find 1
+    role.add_permission! :edit_project
+    role.remove_permission! :manage_gtt_settings
+    rotate = lambda do |degrees|
+      put '/projects/1.json', params: { project: { map_rotation: degrees } }, headers: api_key(@user)
+      assert_response 204
+      project.reload.map_rotation
+    end
+
+    assert_not_equal 90, rotate.call(90)
+    role.add_permission! :manage_gtt_settings
+    assert_equal 90, rotate.call(90)
+  end
+
+  test 'clients that accept anything should get the profile page' do
+    [{}, api_key(@user)].each do |headers|
+      get "/users/#{@user.id}", headers: headers.merge('Accept' => '*/*')
+      assert_response :success
+      assert_equal 'text/html', response.media_type
+    end
+
+    get "/users/#{@user.id}.unknown"
+    assert_response 406
   end
 
   test 'geojson of users that are not visible should not be found' do
@@ -111,5 +181,11 @@ class AccessControlTest < Redmine::IntegrationTest
       assert_response :success
       assert_select 'b#escaped', 0
     end
+  end
+
+  private
+
+  def api_key(user)
+    { 'X-Redmine-API-Key' => user.api_key }
   end
 end

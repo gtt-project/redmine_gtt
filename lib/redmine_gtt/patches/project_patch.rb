@@ -8,7 +8,11 @@ module RedmineGtt
           Project.prepend GeojsonAttribute
           Project.prepend self
           Project.class_eval do
-            safe_attributes :geojson, :map_rotation
+            safe_attributes :geojson
+            # belongs to the GTT settings of the project, like the map layers
+            safe_attributes :map_rotation, if: lambda { |project, user|
+              user.admin? || user.allowed_to?(:manage_gtt_settings, project)
+            }
             has_and_belongs_to_many :gtt_map_layers
             after_create :set_default_map_layers
           end

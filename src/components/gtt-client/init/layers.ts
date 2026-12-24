@@ -14,6 +14,7 @@ import { ILayerObject } from '../interfaces';
 import { updateForm } from "../helpers";
 import { setBasemap } from "../openlayers";
 import { getStyle } from "../openlayers/styles";
+import { escapeHtml } from "../openlayers/escape-html";
 import { createLayer } from '../layers/registry';
 // Side-effect import: registers all built-in layer factories.
 import '../layers/factories';
@@ -90,7 +91,8 @@ function createLayers(this: any): void {
  */
 function setLayerProperties(layer: Layer, layerObject: ILayerObject): void {
   layer.set('lid', layerObject.id);
-  layer.set('title', layerObject.name);
+  // the layer switcher writes the title into the page as HTML
+  layer.set('title', escapeHtml(layerObject.name));
   layer.set('baseLayer', layerObject.baselayer);
 }
 
