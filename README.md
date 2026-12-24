@@ -21,7 +21,7 @@ or MariaDB/MySQL!!!
 - Ruby >= 3.3 (Redmine 7.0: Ruby 3.4 or 4.0)
 - PostgreSQL >= 15
 - PostGIS >= 3.4
-- NodeJS >= 22
+- NodeJS >= 22.13
 - pnpm (via `corepack enable pnpm`; the version is pinned in package.json)
 
 ## Installation
@@ -95,6 +95,7 @@ For more information see the [Redmine GTT API](doc/api.md) docs.
 
 The GTT Project appreciates any [contributions](https://github.com/gtt-project/.github/blob/main/CONTRIBUTING.md)!
 Feel free to contact us for [reporting problems and support](https://github.com/gtt-project/.github/blob/main/CONTRIBUTING.md).
+Please report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 Help us to translate GTT Project using [OSGeo Weblate](https://weblate.osgeo.org/engage/gtt-project/):
 

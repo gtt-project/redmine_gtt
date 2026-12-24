@@ -1,0 +1,115 @@
+require_relative '../test_helper'
+
+class AccessControlTest < Redmine::IntegrationTest
+  include GttTestData
+
+  fixtures :projects, :users, :email_addresses, :user_preferences, :roles,
+           :members, :member_roles, :trackers, :projects_trackers,
+           :enabled_modules, :issue_statuses, :issues, :journals,
+           :enumerations, :workflows, :issue_categories, :versions,
+           :custom_fields, :custom_values, :custom_fields_trackers,
+           :custom_fields_projects
+
+  POINT = [135.5, 34.5, 0.0].freeze
+
+  setup do
+    User.current = nil
+    Setting.rest_api_enabled = '1'
+    @user = User.find_by_login 'jsmith'
+    @user.update_attribute :geojson, point_geojson(POINT)
+  end
+
+  test 'user geojson should contain the public properties only' do
+    @user.update_columns twofa_scheme: 'totp'
+    @user.update! twofa_totp_key: 'SEED'
+
+    get "/users/#{@user.id}.geojson"
+    assert_response :success
+    feature = JSON.parse(response.body)
+    assert_equal POINT, feature['geometry']['coordinates']
+    assert_equal %w(created_on firstname id last_login_on lastname login updated_on),
+      feature['properties'].keys.sort
+    assert_not_includes response.body, 'SEED'
+  end
+
+  test 'admins should see account state but no credentials in user geojson' do
+    log_user 'admin', 'admin'
+    get "/users/#{@user.id}.geojson"
+    properties = JSON.parse(response.body)['properties']
+    assert_equal false, properties['admin']
+    assert_equal User::STATUS_ACTIVE, properties['status']
+    assert_empty properties.keys.grep(/twofa|passw|salt|auth/)
+  end
+
+  test 'geojson of users that are not visible should not be found' do
+    [Role.anonymous, Role.non_member].each { |r| r.update! users_visibility: 'members_of_visible_projects' }
+    hidden = User.generate!
+    hidden.update_attribute :geojson, point_geojson(POINT)
+
+    get "/users/#{hidden.id}"
+    assert_response 404
+    get "/users/#{hidden.id}.geojson"
+    assert_response 404
+
+    @user.lock!
+    get "/users/#{@user.id}.geojson"
+    assert_response 404
+  end
+
+  test 'geometry should follow the edit permission of the issue' do
+    role = Role.find 1
+    issue = Issue.find 1 # written by jsmith, tracker 1
+    issue.project.enabled_modules.create name: 'gtt'
+    role.remove_permission! :edit_issues, :edit_own_issues
+    assert_not Issue.find(1).safe_attribute?('geojson', @user)
+
+    role.add_permission! :edit_own_issues
+    assert Issue.find(1).safe_attribute?('geojson', User.find(@user.id))
+    log_user 'jsmith', 'jsmith'
+    get '/issues/1/edit'
+    assert_select 'input#geom'
+
+    role.remove_permission! :edit_own_issues
+    role.add_permission! :edit_issues
+    role.set_permission_trackers 'edit_issues', [2]
+    role.save!
+    assert_not Issue.find(1).safe_attribute?('geojson', User.find(@user.id))
+    get '/issues/1/edit'
+    assert_select 'input#geom', 0
+  end
+
+  test 'coordinates that are not finite should be refused' do
+    ['[1e999, 2]', '[1, -1e999]', '["1e999", 2]', "[#{'9' * 400}, 2]"].each do |coordinates|
+      json = %({"type":"Feature","geometry":{"type":"Point","coordinates":#{coordinates}}})
+      assert_raises(RGeo::Error::InvalidGeometry) { RedmineGtt::Conversions.to_geom(json) }
+    end
+  end
+
+  test 'project geojson should name visible parents only' do
+    child = Project.find 3
+    child.update_attribute :geojson, point_geojson(POINT)
+    parent = child.parent
+    get "/projects/#{child.identifier}.geojson"
+    assert_equal parent.id, JSON.parse(response.body)['properties']['parent_id']
+
+    parent.update_columns is_public: false
+    get "/projects/#{child.identifier}.geojson"
+    assert_response :success
+    assert_nil JSON.parse(response.body)['properties']['parent_id']
+  end
+
+  test 'icon values that are nested too deeply should be dropped' do
+    value = %({"id":"x","svg":"<svg></svg>","n":#{'[' * 200}#{']' * 200}})
+    assert_equal '', RedmineGtt::TrackerIcon.normalize(value)
+  end
+
+  test 'geocoder options should be escaped in the settings form' do
+    log_user 'admin', 'admin'
+    settings = Setting.plugin_redmine_gtt.merge('default_geocoder_options' => '</textarea><b id="escaped">')
+    with_settings plugin_redmine_gtt: settings do
+      get '/settings/plugin/redmine_gtt'
+      assert_response :success
+      assert_select 'b#escaped', 0
+    end
+  end
+end

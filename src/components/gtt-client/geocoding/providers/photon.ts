@@ -1,6 +1,9 @@
 // src/components/gtt-client/geocoding/providers/photon.ts
 import SearchPhoton from 'ol-ext/control/SearchPhoton';
 import { registerGeocoderProvider } from '../registry';
+import { withSanitizedTitles } from '../titles';
+
+const SafeSearch = withSanitizedTitles(SearchPhoton);
 
 registerGeocoderProvider('photon', (providerOptions) => {
   const resolved = {
@@ -9,5 +12,5 @@ registerGeocoderProvider('photon', (providerOptions) => {
     position: true, // Priority to position
     ...providerOptions,
   };
-  return { control: new SearchPhoton(resolved), providerOptions: resolved };
+  return { control: new SafeSearch(resolved), providerOptions: resolved };
 });

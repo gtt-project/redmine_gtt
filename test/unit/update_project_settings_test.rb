@@ -55,7 +55,22 @@ class UpdateProjectSettingsTest < GttTest
     assert r.settings_saved?
 
     p.reload
-    assert_equal coordinates, JSON.parse(p.geojson)['geometry']['coordinates']
+    assert_equal coordinates, p.geojson['geometry']['coordinates']
+  end
+
+  test 'should save nothing when the geometry is invalid' do
+    p = Project.find 'ecookbook'
+    old = GttMapLayer.create! name: 'old', layer: 'Tile'
+    new = GttMapLayer.create! name: 'new', layer: 'Tile'
+    p.gtt_map_layers = [old]
+
+    form = GttConfiguration.from_params gtt_map_layer_ids: [new.id], geojson: 'nonsense'
+    form.project = p
+    r = RedmineGtt::Actions::UpdateProjectSettings.( form )
+
+    assert_not r.settings_saved?
+    assert_equal ['Geometry is invalid'], r.error
+    assert_equal [old], Project.find(p.id).gtt_map_layers.to_a
   end
 
 end

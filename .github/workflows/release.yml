@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   build-and-attach:
@@ -22,10 +23,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
@@ -38,8 +41,11 @@ jobs:
           pnpm build
 
       - name: Create plugin archive
+        # The tag name reaches the scripts through the environment, never as
+        # an expression inside the script text.
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          TAG="${{ github.event.release.tag_name }}"
           STAGING=$(mktemp -d)
           mkdir "$STAGING/redmine_gtt"
           # tracked files only (no node_modules, .git, caches)...
@@ -52,6 +58,50 @@ jobs:
       - name: Attach to release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          TAG="${{ github.event.release.tag_name }}"
           gh release upload "$TAG" "redmine_gtt-$TAG.tar.gz" --clobber
+          # Also attach a stable-named copy so version-independent links
+          # like .../releases/latest/download/redmine_gtt.tar.gz work
+          # (used by the getting-started section on gtt-project.org).
+          cp "redmine_gtt-$TAG.tar.gz" redmine_gtt.tar.gz
+          gh release upload "$TAG" redmine_gtt.tar.gz --clobber
+
+      - name: Ensure release announcement discussion
+        # Linking the release to a discussion category makes GitHub create
+        # an announcement post from the release notes (the same effect as
+        # the "Create a discussion for this release" checkbox), so releases
+        # always show up under https://github.com/orgs/gtt-project/discussions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RELEASE="repos/${{ github.repository }}/releases/${{ github.event.release.id }}"
+          if [ "$(gh api "$RELEASE" --jq '.discussion_url // empty')" = "" ]; then
+            gh api -X PATCH "$RELEASE" -f discussion_category_name=Announcements \
+              --jq '"Created \(.discussion_url)"'
+          else
+            echo "Release already has a linked discussion"
+          fi
+
+      - name: Open a docs refresh issue
+        # Screenshots and guides go stale silently; this leaves a visible
+        # post-release reminder instead of relying on memory.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Docs refresh for $TAG" \
+            --label documentation \
+            --body "$(cat <<EOF
+          Post-release documentation checklist for **$TAG**:
+
+          - [ ] Screenshots in \`doc/\` still match the current UI (retake the outdated ones)
+          - [ ] \`doc/getting-started.md\` walkthrough still matches the current UI and settings
+          - [ ] \`doc/api.md\` covers API changes shipped in this release
+          - [ ] \`README.md\` requirements and install steps are current
+          - [ ] [gtt-project.org](https://gtt-project.org) is current (supported versions, features, screenshots)
+
+          Close directly if nothing user-visible changed in this release.
+          EOF
+          )"

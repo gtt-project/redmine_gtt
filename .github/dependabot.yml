@@ -1,0 +1,30 @@
+# Weekly version updates go to `next`, the development branch. Security
+# updates ignore target-branch and always open against the default branch.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: next
+    schedule:
+      interval: weekly
+    # One day longer than minimumReleaseAge in pnpm-workspace.yaml, so a
+    # proposed version can normally be installed.
+    cooldown:
+      default-days: 8
+    groups:
+      npm:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Keeps the pinned commit SHAs and their version comments current.
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: next
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 8
+    groups:
+      github-actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

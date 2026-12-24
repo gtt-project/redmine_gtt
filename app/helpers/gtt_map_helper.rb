@@ -11,8 +11,13 @@ module GttMapHelper
   end
 
   def map_form_field(form, map, field: :geojson, bounds: nil, edit_mode: nil, upload: true, rotation: 0)
+    # The attribute may be an already parsed Feature, which hidden_field would
+    # not render as JSON.
+    value = form.object&.public_send(field)
+    value = value.to_json unless value.nil? || value.is_a?(String)
+
     safe_join [
-      form.hidden_field(field, id: 'geom'),
+      form.hidden_field(field, id: 'geom', value: value),
       map_tag(map: map, bounds: bounds, edit: edit_mode, upload: upload, rotation: rotation)
     ]
   end

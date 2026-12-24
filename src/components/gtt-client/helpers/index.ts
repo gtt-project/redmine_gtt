@@ -18,19 +18,23 @@ import { GttEvent } from '../events';
  */
 export const getCookie = (cname: string): string => {
   const name = cname + '=';
-  const decodedCookie = decodeURIComponent(document.cookie);
-  const ca = decodedCookie.split(';');
+  const cookie = document.cookie
+    .split(';')
+    .map((entry) => entry.trim())
+    .find((entry) => entry.startsWith(name));
 
-  for (let i = 0; i < ca.length; i++) {
-    let c = ca[i];
-    while (c.charAt(0) === ' ') {
-      c = c.substring(1);
-    }
-    if (c.indexOf(name) === 0) {
-      return c.substring(name.length, c.length);
-    }
+  if (!cookie) {
+    return '';
   }
-  return '';
+
+  // Decode this cookie only: other cookies on the page may hold anything,
+  // including text that is not valid percent-encoding.
+  const value = cookie.substring(name.length);
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 };
 
 /**
@@ -115,7 +119,7 @@ export function updateForm(mapObj: any, features: FeatureLike[] | null, updateAd
     return;
   }
 
-  if (features == null) {
+  if (features == null || features.length === 0) {
     // Clear the geom input field
     geom.value = '';
     if (emitEvent) {
@@ -156,7 +160,7 @@ export function updateForm(mapObj: any, features: FeatureLike[] | null, updateAd
     if (addressInput) {
       // Todo: only works with point geometries for now for the last geometry
       const geom = features[features.length - 1].getGeometry() as Point
-      if (geom === null) {
+      if (geom?.getType() !== 'Point') {
         return
       }
       let coords = geom.getCoordinates()
@@ -230,6 +234,9 @@ export function parseHistory() {
 
   const parseAndFormatWKT = (wkt: string) => {
     const feature = new WKT().readFeature(wkt, { dataProjection, featureProjection });
+    if (!feature) {
+      return wkt;
+    }
     let formattedWKT = new WKT().writeFeature(feature, { dataProjection, featureProjection, decimals: 5 });
 
     if (formattedWKT.length > 30) {
@@ -244,7 +251,13 @@ export function parseHistory() {
     const match = item.innerHTML.match(regex);
 
     if (match !== null) {
-      const wkt = parseAndFormatWKT(match.join(''));
+      let wkt: string;
+      try {
+        wkt = parseAndFormatWKT(match.join(''));
+      } catch {
+        // Not a geometry after all, e.g. a subject that mentions "POINT(1)"
+        return;
+      }
 
       const link = document.createElement('a');
       link.href = '#';

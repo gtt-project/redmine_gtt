@@ -31,7 +31,7 @@ export function setUploadControl(instance: any, editbar: Bar): void {
   const fileSelector = dialog.querySelector('#file-selector') as HTMLInputElement | null;
 
   // Fill the textarea from a selected GeoJSON file
-  fileSelector?.addEventListener('change', (event: Event) => {
+  const readSelectedFile = (event: Event) => {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) {
       return;
@@ -50,10 +50,10 @@ export function setUploadControl(instance: any, editbar: Bar): void {
       }
     });
     fileReader.readAsText(file);
-  });
+  };
 
   // Load the features when the dialog is closed via the Load button
-  dialog.addEventListener('close', () => {
+  const loadFeatures = () => {
     if (dialog.returnValue !== 'load') {
       return;
     }
@@ -79,12 +79,23 @@ export function setUploadControl(instance: any, editbar: Bar): void {
       console.error('Failed to read GeoJSON:', error);
       instance.map.notification.show(instance.i18n.messages.invalid_geojson);
     }
-  });
+  };
 
   editbar.addControl(new Button({
     html: buttonIcon(icons.upload),
     title: instance.i18n.control.upload,
     handleClick: () => {
+      // The dialog is part of the page layout and outlives the map, which is
+      // created again on every AJAX reload of the issue form. Attaching the
+      // handlers while the dialog is open ties them to the map in use.
+      const handlers = new AbortController();
+      const { signal } = handlers;
+      fileSelector?.addEventListener('change', readSelectedFile, { signal });
+      dialog.addEventListener('close', () => {
+        handlers.abort();
+        loadFeatures();
+      }, { signal });
+
       dialog.returnValue = '';
       dialog.showModal();
     }

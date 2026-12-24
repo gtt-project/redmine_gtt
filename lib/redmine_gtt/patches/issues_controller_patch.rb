@@ -51,33 +51,32 @@ module RedmineGtt
         end
       end
 
-      def retrieve_query(*_)
-        return @query if @query
-        super
-      end
-      private :retrieve_query
-
+      # Only the GeoJSON format is handled here. Everything else belongs to
+      # core, including loading the query: core decides about default queries
+      # and whether the query goes into the session.
       def index
-        retrieve_query
+        return super unless request.format.to_sym == :geojson
 
-        if @query.valid?
-          respond_to do |format|
-            format.geojson {
-              issues = @query.issues(offset: @offset, limit: @limit)
-              send_data(
-                Issue.array_to_geojson(issues, include_properties: true).to_json,
-                :type => 'application/json; header=present',
-                :filename => "issues.geojson"
-              )
-            }
-            format.api { @query.load_geojson; super }
-            format.any { super }
-          end
-        else
-          super
-        end
+        retrieve_default_query(true)
+        retrieve_query(IssueQuery, true)
+        return head(422) unless @query.valid?
+
+        send_data(
+          Issue.array_to_geojson(@query.issues, include_properties: true).to_json,
+          :type => 'application/json; header=present',
+          :filename => "issues.geojson"
+        )
       rescue ActiveRecord::RecordNotFound
         render_404
+      end
+
+      private
+
+      # The REST API index needs the geometries of the listed issues.
+      def retrieve_query(*)
+        super.tap do
+          @query.load_geojson if @query.is_a?(IssueQuery) && gtt_api_response?
+        end
       end
 
     end

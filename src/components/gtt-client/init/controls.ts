@@ -71,7 +71,15 @@ function setSearchControl(instance: any): void {
     };
 
     // Create the search control with the custom callback
-    const searchControl = createSearchControl(options, handleSelectCallback);
+    let searchControl: any;
+    try {
+      searchControl = createSearchControl(options, handleSelectCallback);
+    } catch (error) {
+      // An incomplete geocoder configuration (no provider, missing API key)
+      // must not take down the whole map.
+      console.error('Could not create the search control:', error);
+      return;
+    }
     instance.map.addControl(searchControl);
 
     // Add a listener for the select event
