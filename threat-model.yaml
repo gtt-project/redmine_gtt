@@ -1,12 +1,12 @@
 # threat-model.yaml: derived index; the prose threat model (threat-model.md) is canonical.
 schema: threat-model-sidecar/v2
 project: redmine_gtt
-prose_version: threat-model.md@sha256:9ac816497b83fc58093963b436ed9ba9708a7cffdd199846ad1ee1c9242e28d3
+prose_version: threat-model.md@sha256:7dca38350aa4fdd73c9e53d712c28f70c9d06fdcdb84cff0a0d22f78bf92dbc5
 model_status: accepted
 triage_policy: strict
 confidence:
   documented: 29
-  maintainer: 150
+  maintainer: 151
   inferred: 0
   assumption: 0
 generation:
@@ -380,7 +380,7 @@ entry_points:
     attacker_controllable: false
     control_kinds:
     - resource-name
-    caller_must_enforce: 'none: fixed-path'
+    caller_must_enforce: 'none: source-map-path-fixed'
     provenance:
       kind: maintainer
       date: 2026-12
@@ -817,7 +817,7 @@ outputs:
     source: lib/redmine_gtt/svg_sanitizer.rb module comment
   invariants:
   - id: result-of-the-tracker-icon-sanitizer-invariant
-    statement: 'when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:64)'
+    statement: 'when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:65)'
     property_id: svg-static-allowlist
     provenance:
       kind: documented
@@ -836,7 +836,7 @@ outputs:
     source: src/components/gtt-client/openlayers/popover.ts escaping comment
   invariants:
   - id: popup-in-the-map-invariant
-    statement: the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:66)
+    statement: the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:61)
     property_id: popup-subject-escaped
     provenance:
       kind: documented
@@ -1186,7 +1186,7 @@ properties_claimed:
   components:
   - configuration
   tier: security-critical
-  conditions: 'when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:64). Boundary: output of the sanitizer, used as XML or as an image. Voided by: no setting changes this'
+  conditions: 'when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:65). Boundary: output of the sanitizer, used as XML or as an image. Voided by: no setting changes this'
   violation_symptoms:
   - x-active-content
   provenance:
@@ -1197,7 +1197,7 @@ properties_claimed:
   components:
   - map-client
   tier: security-critical
-  conditions: 'the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:66). Boundary: the built-in popup. Voided by: no setting changes this; page scripts that replace the popup are outside it'
+  conditions: 'the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:61). Boundary: the built-in popup. Voided by: no setting changes this; page scripts that replace the popup are outside it'
   violation_symptoms:
   - x-script-injection
   provenance:
@@ -1255,6 +1255,17 @@ properties_claimed:
   conditions: 'the GeoJSON issue export never holds more issues than Redmine''s setting for the export limit allows. The threshold is that number of issues. Boundary: the GeoJSON export of the issue list. Voided by: an administrator raises the limit'
   violation_symptoms:
   - x-excess-work
+  provenance:
+    kind: maintainer
+    date: 2026-12
+- id: source-map-path-fixed
+  kind: integrity
+  components:
+  - geo-output
+  tier: security-critical
+  conditions: 'the route for the source map reads one fixed file; no value from the request reaches the file system. Boundary: the source map route. Voided by: no setting changes this'
+  violation_symptoms:
+  - info-leak
   provenance:
     kind: maintainer
     date: 2026-12
@@ -1339,7 +1350,7 @@ properties_disclaimed:
 - id: nearby-watch-location-hint
   components:
   - geo-input
-  conditions: Secrecy of the rough location of a user who turns on nearby watching. The user becomes a normal watcher, so people who can create or move issues and see watchers may work out roughly where the location is. covers only users who turned it on; the text next to the setting says so. The stored location itself stays under user-location-restricted
+  conditions: Secrecy of the rough location of a user who turns on nearby watching. The user becomes a normal watcher, so people who can see watchers may work out roughly where the location is, especially if they can also create or move issues. covers only users who turned it on; the text next to the setting says so. The stored location itself stays under user-location-restricted
   tier: security-critical
   false_friend: true
   provenance:

@@ -1,12 +1,12 @@
 {
   "spec_version": 1,
   "repository": "https://github.com/gtt-project/redmine_gtt",
-  "commit": "998a07924eb259c6d137d02aea8688ab480d1c3d",
+  "commit": "b56a91db70b77f2d8db94dad7c0421c57fdf444b",
   "date": "2026-12-24",
   "scope_subpath": null,
   "description": "redmine_gtt is a Redmine plugin that adds maps, geometry on issues, projects and users, spatial filters and GeoJSON in the REST API. It runs inside a Redmine 6.0 to 7.0 server with a PostGIS database, and its map client runs in the user's browser.",
   "confidence": {
-    "documented": 179,
+    "documented": 180,
     "inferred": 0
   },
   "components": [
@@ -305,7 +305,7 @@
       "parameter": "none-the-path-is-fixed",
       "attacker_controllable": "no",
       "component": "geo-output",
-      "caller_must_enforce": "none: fixed-path",
+      "caller_must_enforce": "none: source-map-path-fixed",
       "provenance": "documented",
       "source": "maintainer ruling, 2026-12"
     }
@@ -468,7 +468,7 @@
       "property": "svg-static-allowlist",
       "violation_symptom": "x-active-content",
       "severity_tier": "security",
-      "conditions": "when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:64). Boundary: output of the sanitizer, used as XML or as an image. Voided by: no setting changes this",
+      "conditions": "when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (lib/redmine_gtt/svg_sanitizer.rb:49, lib/redmine_gtt/svg_sanitizer.rb:65). Boundary: output of the sanitizer, used as XML or as an image. Voided by: no setting changes this",
       "provenance": "documented",
       "source": "lib/redmine_gtt/svg_sanitizer.rb module comment"
     },
@@ -476,7 +476,7 @@
       "property": "popup-subject-escaped",
       "violation_symptom": "x-script-injection",
       "severity_tier": "security",
-      "conditions": "the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:66). Boundary: the built-in popup. Voided by: no setting changes this; page scripts that replace the popup are outside it",
+      "conditions": "the issue subject and link are HTML-escaped before they are placed in the map popup (src/components/gtt-client/openlayers/popover.ts:61). Boundary: the built-in popup. Voided by: no setting changes this; page scripts that replace the popup are outside it",
       "provenance": "documented",
       "source": "src/components/gtt-client/openlayers/popover.ts escaping comment"
     },
@@ -517,6 +517,14 @@
       "violation_symptom": "x-excess-work",
       "severity_tier": "correctness",
       "conditions": "the GeoJSON issue export never holds more issues than Redmine's setting for the export limit allows. The threshold is that number of issues. Boundary: the GeoJSON export of the issue list. Voided by: an administrator raises the limit",
+      "provenance": "documented",
+      "source": "maintainer ruling, 2026-12"
+    },
+    {
+      "property": "source-map-path-fixed",
+      "violation_symptom": "info-leak",
+      "severity_tier": "security",
+      "conditions": "the route for the source map reads one fixed file; no value from the request reaches the file system. Boundary: the source map route. Voided by: no setting changes this",
       "provenance": "documented",
       "source": "maintainer ruling, 2026-12"
     }
@@ -580,7 +588,7 @@
     },
     {
       "property": "nearby-watch-location-hint",
-      "reason": "Secrecy of the rough location of a user who turns on nearby watching. The user becomes a normal watcher, so people who can create or move issues and see watchers may work out roughly where the location is. covers only users who turned it on; the text next to the setting says so. The stored location itself stays under user-location-restricted",
+      "reason": "Secrecy of the rough location of a user who turns on nearby watching. The user becomes a normal watcher, so people who can see watchers may work out roughly where the location is, especially if they can also create or move issues. covers only users who turned it on; the text next to the setting says so. The stored location itself stays under user-location-restricted",
       "false_friend": true,
       "provenance": "documented",
       "source": "maintainer ruling, 2026-12"

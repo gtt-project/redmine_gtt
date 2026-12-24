@@ -4,7 +4,7 @@
 
 - **Project**: redmine_gtt, version 7.2.0 and the changes for the next release, repository
   <https://github.com/gtt-project/redmine_gtt>. A Redmine plugin.
-- **Version binding**: commit `998a07924eb259c6d137d02aea8688ab480d1c3d`.
+- **Version binding**: commit `b56a91db70b77f2d8db94dad7c0421c57fdf444b`.
   A report against version *N* is triaged against the model as it stood at
   *N*. The first model also covers older versions, taking into account how
   the code differs.
@@ -34,7 +34,7 @@
   *(inferred, QN)* = the contract we believe is intended, open as `QN`. There
   are none now.
 - **Glossary**: at the end of this document.
-- **Confidence**: 29 documented / 150 maintainer / 0 inferred / 0 assumption. One tag
+- **Confidence**: 29 documented / 151 maintainer / 0 inferred / 0 assumption. One tag
   is counted per provenance marker from §1.2 onward.
 - **Backtest note**: the git history holds no vulnerability report with a
   recorded outcome, so a 10-item set of ten made-up (synthesized) cases was
@@ -197,7 +197,7 @@ The table has 19 rows. They cover the plugin's own routes and the parameters it 
 | GeoJSON upload dialog | file or text chosen by the signed-in user | yes | data, size | set request limits in front of Redmine (`apply-request-limits`) | *(maintainer, 2026-12)* |
 | answers of configured services | tiles, styles, capabilities, search and icon results | yes | data, size | enter only what the administrator trusts (`review-configuration`) | *(maintainer, 2026-12)* |
 | release event | tag and tracked files | no | data, resource-name | limit who can publish releases (`protect-release-rights`) | *(maintainer, 2026-12)* |
-| `GET /plugin_assets/redmine_gtt/javascripts/index.js.map` | none: the path is fixed | no | resource-name | none: `fixed-path` | *(maintainer, 2026-12)* |
+| `GET /plugin_assets/redmine_gtt/javascripts/index.js.map` | none: the path is fixed | no | resource-name | none: `source-map-path-fixed` | *(maintainer, 2026-12)* |
 
 - **Size and rate**: the plugin sets no limit of its own, except for the number of issues in the GeoJSON export *(maintainer, 2026-12)*.
 - **After an error**: Redmine's validation decides whether a record is saved
@@ -311,13 +311,14 @@ These are the promises of the plugin. A report that shows one of them broken is 
 - **`nearby-watch-nonfatal`** (`geo-input`): adding nearby watchers is a side step: a problem in it is logged and does not decide whether the issue is saved. *Violation symptom*: wrong-output. *Tier*: correctness-only. *Voided by*: no setting changes this. *(maintainer, 2026-12)*
 - **`core-response-preserved`** (`geo-output`): REST fields are added to the answer that Redmine rendered; Redmine's templates are not replaced, and an error while the prepared fields are inserted leaves the original answer (`lib/redmine_gtt/patches/api_geometry_injection.rb:59`). *Violation symptom*: wrong-output. *Tier*: correctness-only. *Voided by*: another plugin that replaces the same templates. *(documented, `lib/redmine_gtt/patches/api_geometry_injection.rb` module comment)*
 - **`precision-clamped`** (`geo-output`): the coordinate precision used in SQL and output is always a whole number from 0 to 15 (`lib/redmine_gtt.rb:19`). *Violation symptom*: wrong-output. *Tier*: correctness-only. *Voided by*: no setting changes this. *(documented, `lib/redmine_gtt.rb` `DEFAULT_GEOJSON_PRECISION` comment)*
-- **`svg-static-allowlist`** (`configuration`): when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (`lib/redmine_gtt/svg_sanitizer.rb:49`, `lib/redmine_gtt/svg_sanitizer.rb:64`). *Violation symptom*: x-active-content. *Tier*: security-critical. *Voided by*: no setting changes this. *(documented, `lib/redmine_gtt/svg_sanitizer.rb` module comment)*
-- **`popup-subject-escaped`** (`map-client`): the issue subject and link are HTML-escaped before they are placed in the map popup (`src/components/gtt-client/openlayers/popover.ts:66`). *Violation symptom*: x-script-injection. *Tier*: security-critical. *Voided by*: no setting changes this; page scripts that replace the popup are outside it. *(documented, `src/components/gtt-client/openlayers/popover.ts` escaping comment)*
+- **`svg-static-allowlist`** (`configuration`): when used as XML or as an image, what the tracker icon sanitizer returns contains only listed drawing elements and attributes: no script, event handler, external reference, CSS or embedded raster image (`lib/redmine_gtt/svg_sanitizer.rb:49`, `lib/redmine_gtt/svg_sanitizer.rb:65`). *Violation symptom*: x-active-content. *Tier*: security-critical. *Voided by*: no setting changes this. *(documented, `lib/redmine_gtt/svg_sanitizer.rb` module comment)*
+- **`popup-subject-escaped`** (`map-client`): the issue subject and link are HTML-escaped before they are placed in the map popup (`src/components/gtt-client/openlayers/popover.ts:61`). *Violation symptom*: x-script-injection. *Tier*: security-critical. *Voided by*: no setting changes this; page scripts that replace the popup are outside it. *(documented, `src/components/gtt-client/openlayers/popover.ts` escaping comment)*
 - **`broken-layer-isolated`** (`map-client`): an unknown layer type or a layer that cannot be built is logged and skipped, and the rest of the map loads (`src/components/gtt-client/layers/registry.ts:106`). *Violation symptom*: wrong-output. *Tier*: correctness-only. *Voided by*: no setting changes this. *(documented, `src/components/gtt-client/layers/registry.ts` `createLayer` comment)*
 - **`release-archive-contents`** (`release-archive`): the archive holds the tracked files of the release tag plus the assets built from them with the locked dependencies (workflow steps Build assets and Create plugin archive). *Violation symptom*: wrong-output. *Tier*: correctness-only. *Voided by*: replacing the attached file by hand after the workflow ran. *(documented, `.github/workflows/release.yml` header comment)*
 - **`text-shown-as-text`** (`map-client`): text from records, files and external services is shown as text. Search results keep only simple formatting, and layer attributions keep only links, images and simple formatting (`src/components/gtt-client/openlayers/attribution.ts:10`). *Violation symptom*: x-script-injection. *Tier*: security-critical. *Voided by*: no setting changes this; page scripts of other plugins are outside it. *(maintainer, 2026-12)*
 - **`settings-saved-as-whole`** (`configuration`): a settings form is saved as a whole or not at all. *Violation symptom*: wrong-output. *Tier*: correctness-only. *Voided by*: no setting changes this. *(maintainer, 2026-12)*
 - **`issue-export-limited`** (`geo-output`): the GeoJSON issue export never holds more issues than Redmine's setting for the export limit allows. The threshold is that number of issues. *Violation symptom*: x-excess-work. *Tier*: correctness-only. *Voided by*: an administrator raises the limit. *(maintainer, 2026-12)*
+- **`source-map-path-fixed`** (`geo-output`): the route for the source map reads one fixed file; no value from the request reaches the file system. *Violation symptom*: info-leak. *Tier*: security-critical. *Voided by*: no setting changes this. *(maintainer, 2026-12)*
 
 ### Worked routing examples
 
@@ -340,7 +341,7 @@ These are the promises of the plugin. A report that shows one of them broken is 
 | `service-quality` | Correctness or availability of tiles, styles, geocoder results and icons. | content quality and uptime only | correctness-only | no | *(maintainer, 2026-12)* |
 | `archive-signature` | A project signature on release archives. | absence-based: no document promises one | security-critical | no | *(maintainer, 2026-12)* |
 | `plugin-request-limits` | Limits of its own for the size and nesting of geometry and for the amount of work. Redmine, the parsers, the web server and the browser set them. | every input except the number of issues in the GeoJSON export, see `issue-export-limited` | security-critical | no | *(maintainer, 2026-12)* |
-| `nearby-watch-location-hint` | Secrecy of the rough location of a user who turns on nearby watching. The user becomes a normal watcher, so people who can create or move issues and see watchers may work out roughly where the location is. | covers only users who turned it on; the text next to the setting says so. The stored location itself stays under `user-location-restricted` | security-critical | **yes**: the location is hidden, its effect is not | *(maintainer, 2026-12)* |
+| `nearby-watch-location-hint` | Secrecy of the rough location of a user who turns on nearby watching. The user becomes a normal watcher, so people who can see watchers may work out roughly where the location is, especially if they can also create or move issues. | covers only users who turned it on; the text next to the setting says so. The stored location itself stays under `user-location-restricted` | security-critical | **yes**: the location is hidden, its effect is not | *(maintainer, 2026-12)* |
 
 Well-known attack classes that stay with someone else:
 
