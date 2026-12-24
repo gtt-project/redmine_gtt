@@ -100,6 +100,17 @@ class AccessControlTest < Redmine::IntegrationTest
     assert_equal 90, rotate.call(90)
   end
 
+  test 'clients that accept anything should get the profile page' do
+    [{}, api_key(@user)].each do |headers|
+      get "/users/#{@user.id}", headers: headers.merge('Accept' => '*/*')
+      assert_response :success
+      assert_equal 'text/html', response.media_type
+    end
+
+    get "/users/#{@user.id}.unknown"
+    assert_response 406
+  end
+
   test 'geojson of users that are not visible should not be found' do
     [Role.anonymous, Role.non_member].each { |r| r.update! users_visibility: 'members_of_visible_projects' }
     hidden = User.generate!

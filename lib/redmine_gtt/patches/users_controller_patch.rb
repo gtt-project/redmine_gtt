@@ -32,18 +32,16 @@ module RedmineGtt
         # core checks this in the action that the geojson format bypasses
         return render_404 unless @user.visible?
 
-        respond_to do |format|
-          format.geojson {
-            next render_404 unless @user.location_visible?
+        # Not respond_to: a client that accepts anything would get the GeoJSON
+        # format, because it would come first there.
+        return super unless request.format.ref == :geojson
+        return render_404 unless @user.location_visible?
 
-            send_data(
-              @user.as_geojson(include_properties: true).to_json,
-              :type => 'application/json; header=present',
-              :filename => "#{@user.login}.geojson"
-            )
-          }
-          format.any { super }
-        end
+        send_data(
+          @user.as_geojson(include_properties: true).to_json,
+          type: 'application/json; header=present',
+          filename: "#{@user.login}.geojson"
+        )
       end
 
       private
