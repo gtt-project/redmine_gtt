@@ -37,7 +37,7 @@
     "@mdi/js": "^7.4.47",
     "@types/geojson": "^7946.0.16",
     "@types/google.maps": "^3.67.1",
-    "@types/jquery": "^3.5.34",
+    "@types/jquery": "^4.0.1",
     "@types/ol-ext": "npm:@siedlerchr/types-ol-ext@^3.6.8",
     "sass": "^1.109.0",
     "typescript": "^7.0.2",
