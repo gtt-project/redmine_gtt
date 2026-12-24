@@ -1,4 +1,4 @@
-# Threat model: notes on the first draft
+# Threat model: notes on how it was made
 
 These notes explain how [`threat-model.md`](../threat-model.md) was made and
 how to continue. The model describes the contract of the plugin. It is not a
@@ -16,18 +16,16 @@ review of the code and not a list of problems.
   extends.
 - Not done: no Redmine instance was started and no test was run for this
   draft.
-- Result: 22 open questions in four waves.
+- Result: 22 open questions in four waves, all answered in December 2026 (see
+  [`threat-model-questions.md`](threat-model-questions.md)).
 
 ## How to read the tags
 
 - **documented**: the README, a file in `doc/` or a code comment already says
   so.
+- **maintainer**: a maintainer confirmed it in an answer.
 - **assumption** and **inferred**: a proposed contract that waits for an
-  answer.
-- **maintainer**: not used yet. Only a maintainer's answer creates it.
-
-A contract dimension marked "unresolved" means that nobody has decided the
-promise yet. It says nothing about how the code behaves.
+  answer. There are none now.
 
 ## What did not fit the method
 
@@ -41,15 +39,12 @@ promise yet. It says nothing about how the code behaves.
 - The backtest used ten made-up cases, because the repository has no
   history of reports with a recorded outcome.
 
-## Next steps
+## At each release
 
-1. Answer the questions in
-   [`threat-model-questions.md`](threat-model-questions.md), wave by wave.
-2. Change the tags in the model, and move each "unresolved" row to a claimed
-   or disclaimed property.
-3. Run the backtest again, then generate the YAML and JSON files again.
-4. Remove the word "draft" when no open question is left.
-5. Bind the model to the next release.
+1. Compare the changes since the last release with section 1.16 of the model.
+2. Change the model where needed, and put new questions in section 1.18.
+3. Update the version binding in section 1.1 and the line numbers.
+4. Generate the YAML and JSON files again.
 
 The plugin's validator checks the three files together:
 

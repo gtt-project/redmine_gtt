@@ -86,6 +86,12 @@ PUT /issues/:id.json
   them back unchanged keeps the stored geometry and its full precision. A move
   that is smaller than the rounding is not stored.
 
+## Location of users
+
+Only the user and administrators get the stored location of a user. For
+everybody else `geojson` is empty in `/users/:id.json` and `/users.json`, as if
+no location was set, and `/users/:id.geojson` is answered with `404`.
+
 ## GeoJSON export of the issue list
 
 `/issues.geojson` and `/projects/:project_id/issues.geojson` return what the
