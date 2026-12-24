@@ -2,6 +2,7 @@ import { Map } from 'ol';
 import { defaults as interactionsDefaults, MouseWheelZoom } from 'ol/interaction';
 import { focus as eventsConditionFocus } from 'ol/events/condition';
 import { defaults as controlDefaults } from 'ol/control';
+import { SafeAttribution } from '../openlayers/attribution';
 
 /**
  * Initializes a new OpenLayers Map instance with custom interactions and controls.
@@ -21,14 +22,12 @@ export function initMap(target: HTMLElement, i18n: any): Map {
   // Define custom controls
   const controls = controlDefaults({
     rotateOptions: {},
-    attributionOptions: {
-      collapsible: false,
-    },
+    attribution: false, // replaced below
     zoomOptions: {
       zoomInTipLabel: i18n.control.zoom_in,
       zoomOutTipLabel: i18n.control.zoom_out,
     },
-  });
+  }).extend([new SafeAttribution({ collapsible: false })]);
 
   // Initialize the map with custom interactions and controls
   const map = new Map({
