@@ -107,6 +107,9 @@ module RedmineGtt
       unless input.is_a?(Hash) && readable_geometry?(input['geometry'])
         raise RGeo::Error::InvalidGeometry, 'not a GeoJSON Feature with a valid geometry'
       end
+      unless finite_numbers?(input['geometry'])
+        raise RGeo::Error::InvalidGeometry, 'coordinates must be finite numbers'
+      end
 
       feature = RGeo::GeoJSON.decode(
         input,
@@ -119,6 +122,21 @@ module RedmineGtt
 
       feature.geometry
     end
+
+    # Numbers such as 1e999 turn into Infinity. PostGIS stores that, but it
+    # cannot be written as JSON again, so a single record would break every
+    # response that includes it. RGeo reads coordinates with to_f, therefore
+    # this looks at the result of to_f as well: it covers numbers in strings
+    # and integers too large for a Float.
+    def self.finite_numbers?(node)
+      case node
+      when Hash  then node.each_value.all? { |value| finite_numbers?(value) }
+      when Array then node.all? { |value| finite_numbers?(value) }
+      when Numeric, String then node.to_f.finite?
+      else true
+      end
+    end
+    private_class_method :finite_numbers?
 
     # RGeo reads every coordinate with to_f and skips positions it cannot use.
     # Without this check such input would be stored as a different geometry.

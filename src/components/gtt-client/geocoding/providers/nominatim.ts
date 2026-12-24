@@ -1,6 +1,9 @@
 // src/components/gtt-client/geocoding/providers/nominatim.ts
 import SearchNominatim from 'ol-ext/control/SearchNominatim';
 import { registerGeocoderProvider } from '../registry';
+import { withSanitizedTitles } from '../titles';
+
+const SafeSearch = withSanitizedTitles(SearchNominatim);
 
 registerGeocoderProvider('nominatim', (providerOptions) => {
   const resolved = {
@@ -8,5 +11,5 @@ registerGeocoderProvider('nominatim', (providerOptions) => {
     typing: -1, // Disable typing delay (see Nominatim policy!)
     ...providerOptions,
   };
-  return { control: new SearchNominatim(resolved), providerOptions: resolved };
+  return { control: new SafeSearch(resolved), providerOptions: resolved };
 });

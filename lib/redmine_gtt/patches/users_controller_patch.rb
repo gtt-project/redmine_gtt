@@ -29,6 +29,9 @@ module RedmineGtt
       end
 
       def show
+        # core checks this in the action that the geojson format bypasses
+        return render_404 unless @user.visible?
+
         respond_to do |format|
           format.geojson { send_data(
             @user.as_geojson(include_properties: true).to_json,

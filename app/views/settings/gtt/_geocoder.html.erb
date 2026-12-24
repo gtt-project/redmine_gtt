@@ -22,7 +22,6 @@
   <%= content_tag(:label, l(:geocoder_options)) %>
   <%= text_area_tag('settings[default_geocoder_options]',
       @settings['default_geocoder_options'],
-      :escape => false,
       :rows => 10,
       :cols => 100) %>
 </p>
