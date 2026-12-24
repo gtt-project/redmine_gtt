@@ -100,6 +100,38 @@ class AccessControlTest < Redmine::IntegrationTest
     assert_equal 90, rotate.call(90)
   end
 
+  test 'map rotation of a new project should follow the role of its creator' do
+    Role.non_member.add_permission! :add_project
+    creators_role = Role.find 1
+    with_settings new_project_user_role_id: creators_role.id.to_s do
+      create = lambda do |identifier|
+        post '/projects.json',
+          params: { project: { name: identifier, identifier: identifier, map_rotation: 90 } },
+          headers: api_key(@user)
+        assert_response 201
+        Project.find_by(identifier: identifier).map_rotation
+      end
+
+      creators_role.remove_permission! :manage_gtt_settings
+      assert_not_equal 90, create.call('without-permission')
+      creators_role.add_permission! :manage_gtt_settings
+      assert_equal 90, create.call('with-permission')
+    end
+  end
+
+  if User.method_defined?(:oauth_scope) # Redmine 6.1 and later
+    test 'map rotation of a new project should respect the scope of an oauth token' do
+      role = Role.find 1
+      role.add_permission! :manage_gtt_settings
+      with_settings new_project_user_role_id: role.id.to_s do
+        @user.oauth_scope = [:add_project]
+        assert_not Project.new.safe_attribute?('map_rotation', @user)
+        @user.oauth_scope = [:add_project, :manage_gtt_settings]
+        assert Project.new.safe_attribute?('map_rotation', @user)
+      end
+    end
+  end
+
   test 'clients that accept anything should get the profile page' do
     [{}, api_key(@user)].each do |headers|
       get "/users/#{@user.id}", headers: headers.merge('Accept' => '*/*')
