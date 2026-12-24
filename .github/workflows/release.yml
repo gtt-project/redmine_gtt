@@ -16,6 +16,8 @@ on:
 permissions:
   contents: write
   issues: write
+  # for the announcement that is linked to the release
+  discussions: write
 
 jobs:
   build-and-attach:
@@ -56,6 +58,7 @@ jobs:
           tar -tzf "redmine_gtt-$TAG.tar.gz" | head -20
 
       - name: Attach to release
+        id: attach
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
@@ -84,6 +87,8 @@ jobs:
           fi
 
       - name: Open a docs refresh issue
+        # Also when the announcement failed: the two do not depend on each other.
+        if: ${{ !cancelled() && steps.attach.outcome == 'success' }}
         # Screenshots and guides go stale silently; this leaves a visible
         # post-release reminder instead of relying on memory.
         env:
