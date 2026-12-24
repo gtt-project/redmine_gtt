@@ -37,6 +37,7 @@ module RedmineGtt
   end
 
   def self.setup_normal_patches
+    RedmineGtt::Patches::DatabasePatch.apply
     RedmineGtt::Patches::IssuePatch.apply
     RedmineGtt::Patches::IssueQueryPatch.apply
     RedmineGtt::Patches::ProjectPatch.apply
