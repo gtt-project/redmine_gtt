@@ -9,6 +9,7 @@ import Hover from  'ol-ext/interaction/Hover';
 import Notification from 'ol-ext/control/Notification';
 import { position } from 'ol-ext/control/control';
 import DOMPurify from 'dompurify';
+import { showPlainNameInTooltip } from '../openlayers/layer-names';
 
 import { radiansToDegrees, degreesToRadians, parseHistory, formatLength, formatArea } from "../helpers";
 import { icons, buttonIcon } from "../icons";
@@ -180,9 +181,11 @@ function handleMapRotation(instance: any): void {
  */
 function addLayerSwitcherOrPopup(instance: any): void {
   if (instance.containsOverlay) {
-    instance.map.addControl(new LayerSwitcher({
+    const switcher = new LayerSwitcher({
       reordering: false
-    }));
+    });
+    switcher.on('drawlist' as any, showPlainNameInTooltip);
+    instance.map.addControl(switcher);
   } else {
     instance.map.addControl(new LayerPopup());
   }

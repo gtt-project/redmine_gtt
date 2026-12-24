@@ -11,7 +11,18 @@ module RedmineGtt
             safe_attributes :geojson
             # belongs to the GTT settings of the project, like the map layers
             safe_attributes :map_rotation, if: lambda { |project, user|
-              user.admin? || user.allowed_to?(:manage_gtt_settings, project)
+              if user.admin?
+                true
+              elsif project.new_record?
+                # The creator is not a member yet. As in core, the role they get
+                # as a member decides, within the scope of an OAuth token
+                # (Redmine 6.1 and later).
+                scope = user.try(:oauth_scope)
+                default_member_role&.has_permission?(:manage_gtt_settings) &&
+                  (scope.nil? || scope.include?(:manage_gtt_settings))
+              else
+                user.allowed_to?(:manage_gtt_settings, project)
+              end
             }
             has_and_belongs_to_many :gtt_map_layers
             after_create :set_default_map_layers
