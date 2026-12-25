@@ -7,6 +7,8 @@ de:
   label_gtt_settings_headline: GTT-Einstellungen
   label_gtt: GTT
   label_gtt_bbox_filter: Standort
+  label_gtt_bbox_on_map: "Auf der Karte"
+  label_gtt_bbox_selected_area: "Ausgewählter Bereich"
   label_gtt_distance: Distanz
   label_gtt_select_icon: Icon auswählen
   label_parameters: Parameter

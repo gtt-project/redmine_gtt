@@ -146,6 +146,11 @@ You can also type the distance. The list changes when you select *Apply*:
 
 ![Distance filter](images/distance-filter.jpg)
 
+A location filter has two choices. *On map* searches in the part of the map that you
+see. *Selected area* shows a box on the map: drag its sides, corners or center.
+
+![Selected area](images/selected-area.jpg)
+
 ## 6. Set your own location
 
 Users can store their own location in **My account**. The map uses the globally

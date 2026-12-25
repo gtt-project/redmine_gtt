@@ -1,13 +1,9 @@
 import Feature from 'ol/Feature';
-import type { Map, MapBrowserEvent } from 'ol';
+import type { Map } from 'ol';
 import type { Coordinate } from 'ol/coordinate';
-import { noModifierKeys, primaryAction } from 'ol/events/condition';
 import { MultiLineString, Point, Polygon } from 'ol/geom';
-import { Pointer as PointerInteraction } from 'ol/interaction';
-import { Vector as VectorLayer } from 'ol/layer';
 import { fromLonLat, toLonLat } from 'ol/proj';
-import { Vector as VectorSource } from 'ol/source';
-import { Circle, Fill, Stroke, Style } from 'ol/style';
+import type { Style } from 'ol/style';
 
 import {
   DistanceFilter,
@@ -16,7 +12,8 @@ import {
   writeDistanceBound,
   writeDistanceCenter,
 } from '../redmine/distance-row';
-import { circleLines, CirclePart, eastOf, groundDistance, MAX_DISTANCE, partAt } from './search-circle';
+import { addShapeDragging, addShapeLayer, filterForm, shapeStyles as styles } from './filter-shape';
+import { circleLines, eastOf, groundDistance, MAX_DISTANCE, partAt } from './search-circle';
 
 /**
  * Shows the distance filter of the issue list on the map: the search center
@@ -27,44 +24,13 @@ import { circleLines, CirclePart, eastOf, groundDistance, MAX_DISTANCE, partAt }
  * changes when the user applies the filter.
  */
 
-const COLOR = '#1a5fb4';
-const TOLERANCE = { mouse: 8, touch: 20 };
-
-const styles = {
-  area: new Style({ fill: new Fill({ color: 'rgba(26, 95, 180, 0.08)' }) }),
-  // a white line below the colored one keeps the circle visible on any map
-  edge: [
-    new Style({ stroke: new Stroke({ color: 'rgba(255, 255, 255, 0.8)', width: 5 }) }),
-    new Style({ stroke: new Stroke({ color: COLOR, width: 2 }) }),
-  ],
-  handle: new Style({
-    image: new Circle({
-      radius: 7,
-      fill: new Fill({ color: '#fff' }),
-      stroke: new Stroke({ color: COLOR, width: 2 }),
-    }),
-  }),
-  center: new Style({
-    image: new Circle({
-      radius: 7,
-      fill: new Fill({ color: COLOR }),
-      stroke: new Stroke({ color: '#fff', width: 2 }),
-    }),
-  }),
-};
-
 export function setDistanceFilter(this: any): void {
   const map = this.map as Map;
-  const form = document.querySelector('#query_form');
-  if (!form || !map.getTargetElement()?.closest('fieldset#location')) {
+  const form = filterForm(map);
+  if (!form) {
     return;
   }
-
-  const source = new VectorSource();
-  const layer = new VectorLayer({ source });
-  layer.set('displayInLayerSwitcher', false);
-  map.addLayer(layer);
-  this.searchCircle = source;
+  const source = addShapeLayer(this);
 
   const refresh = () => {
     source.clear();
@@ -82,7 +48,35 @@ export function setDistanceFilter(this: any): void {
   // circle keeps matching the list. Only a new filter follows the map.
   this.distanceCenterPlaced = !!readDistanceFilter()?.center;
 
-  addDragInteraction(map, refresh, () => { this.distanceCenterPlaced = true; });
+  addShapeDragging(map, (coordinate, tolerance) => {
+    const filter = readDistanceFilter();
+    if (!filter?.center) {
+      return null;
+    }
+    const center = filter.center;
+    const pointer = toLonLat(coordinate);
+    const part = partAt(pointer, center, filter.bounds, metersPerPixel(map, pointer), tolerance);
+    if (!part) {
+      return null;
+    }
+
+    // Keep the distance between the pointer and the grabbed part, so that
+    // nothing jumps when the drag starts
+    let move: (to: Coordinate) => void;
+    if (part.type === 'edge') {
+      const gap = groundDistance(pointer, center) - filter.bounds[part.bound]!;
+      move = (to) => writeDistanceBound(part.bound, groundDistance(toLonLat(to), center) - gap);
+    } else {
+      const [x, y] = fromLonLat(center);
+      const gap = [coordinate[0] - x, coordinate[1] - y];
+      move = (to) => writeDistanceCenter(toLonLat([to[0] - gap[0], to[1] - gap[1]]));
+    }
+    return (to) => {
+      move(to);
+      this.distanceCenterPlaced = true;
+      refresh();
+    };
+  });
 
   form.addEventListener('input', refresh);
   // Adding the filter or changing the operator: core has updated the row by
@@ -144,84 +138,4 @@ function filterFeatures({ operator, bounds, center }: DistanceFilter): Feature[]
   radii.forEach((radius) => add(new Point(fromLonLat(eastOf(center, radius))), styles.handle));
   add(new Point(fromLonLat(center)), styles.center);
   return features;
-}
-
-/**
- * Pointer interaction to drag the circle's edge or center. OpenLayers sends
- * mouse, pen and touch input through the same events; fingers only get a
- * larger area to hit.
- */
-function addDragInteraction(map: Map, refresh: () => void, onPlaced: () => void): void {
-  let part: CirclePart | null = null;
-  // Distance between the pointer and the dragged part, so that nothing jumps
-  // when the drag starts
-  let grabX = 0;
-  let grabY = 0;
-  let grabRadius = 0;
-  let cursor = '';
-
-  const find = (evt: MapBrowserEvent) => {
-    const filter = readDistanceFilter();
-    if (!filter?.center) {
-      return null;
-    }
-    const pointer = toLonLat(evt.coordinate);
-    const isTouch = (evt.originalEvent as PointerEvent).pointerType === 'touch';
-    const tolerance = isTouch ? TOLERANCE.touch : TOLERANCE.mouse;
-    const hit = partAt(pointer, filter.center, filter.bounds, metersPerPixel(map, pointer), tolerance);
-    return hit && { hit, pointer, center: filter.center, bounds: filter.bounds };
-  };
-
-  // Other handlers set the cursor as well, so only take back our own
-  const setCursor = (value: string) => {
-    const style = map.getTargetElement()?.style;
-    if (!style) {
-      return;
-    }
-    if (value || style.cursor === cursor) {
-      style.cursor = value;
-    }
-    cursor = value;
-  };
-
-  map.addInteraction(new PointerInteraction({
-    handleDownEvent: (evt) => {
-      const found = primaryAction(evt) && noModifierKeys(evt) ? find(evt) : null;
-      if (!found) {
-        return false;
-      }
-      part = found.hit;
-      if (part.type === 'edge') {
-        grabRadius = groundDistance(found.pointer, found.center) - found.bounds[part.bound]!;
-      } else {
-        const position = fromLonLat(found.center);
-        grabX = evt.coordinate[0] - position[0];
-        grabY = evt.coordinate[1] - position[1];
-      }
-      setCursor('grabbing');
-      return true;
-    },
-    handleDragEvent: (evt) => {
-      const center = readDistanceFilter()?.center;
-      // a second finger pinches the map, it does not drag the circle
-      if (!part || !center || (evt.activePointers?.length ?? 1) > 1) {
-        return;
-      }
-      if (part.type === 'edge') {
-        writeDistanceBound(part.bound, groundDistance(toLonLat(evt.coordinate), center) - grabRadius);
-      } else {
-        writeDistanceCenter(toLonLat([evt.coordinate[0] - grabX, evt.coordinate[1] - grabY]));
-      }
-      onPlaced();
-      refresh();
-    },
-    handleUpEvent: () => {
-      part = null;
-      setCursor('');
-      return false;
-    },
-    handleMoveEvent: (evt) => {
-      setCursor(find(evt) ? 'grab' : '');
-    },
-  }));
 }
