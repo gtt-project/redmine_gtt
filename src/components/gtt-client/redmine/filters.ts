@@ -21,7 +21,7 @@ export const METERS_PER_UNIT: Record<string, number> = {
   nm: 1852,
 };
 
-function distanceUnit(): { unit: string; factor: number } {
+export function distanceUnit(): { unit: string; factor: number } {
   let unit = 'm';
   try {
     const defaults = document.getElementById('gtt-defaults');
@@ -194,7 +194,8 @@ export function syncSpatialFilters(this: any): void {
   // Update the center of an existing distance filter row only after the user
   // actually moved the map: moveend also fires for the programmatic fits
   // during page setup, which must not overwrite a submitted center (#365).
-  if (this.userMovedMap) {
+  // The center of an applied filter, or one that was dragged, stays (#417).
+  if (this.userMovedMap && !this.distanceCenterPlaced) {
     const lng = document.querySelector('#tr_distance #values_distance_3') as HTMLInputElement | null;
     const lat = document.querySelector('#tr_distance #values_distance_4') as HTMLInputElement | null;
     if (lng) lng.value = String(center[0]);

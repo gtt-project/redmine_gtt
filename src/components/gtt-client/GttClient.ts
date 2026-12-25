@@ -35,6 +35,12 @@ export default class GttClient {
   // True once the user moved the map (drag, scroll zoom, control buttons);
   // programmatic view changes don't set it. See trackUserMapInteraction.
   userMovedMap!: boolean;
+  // The search circle of the distance filter, empty without such a filter.
+  // Only on the issue list, see setDistanceFilter.
+  searchCircle?: VectorSource;
+  // True once the filter's center has its own position, because the filter
+  // was applied or the center dragged. Until then it follows the map center.
+  distanceCenterPlaced?: boolean;
   // Typed pub/sub for lifecycle and interaction events. Sibling plugins
   // without a client reference can subscribe via the bubbling DOM
   // CustomEvents the bus dispatches (see GttEventBus).
