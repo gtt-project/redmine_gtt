@@ -146,6 +146,11 @@ You can also type the distance. The list changes when you select *Apply*:
 
 ![Distance filter](images/distance-filter.jpg)
 
+To see and sort by distances in the list, add the *Distance* column under *Options*.
+It is measured from the point of the distance filter. Without this filter, it is
+measured from the center of the project boundary, and stays empty if the project has
+no boundary.
+
 A location filter has two choices. *On map* searches in the part of the map that you
 see. *Selected area* shows a box on the map: drag its sides, corners or center.
 

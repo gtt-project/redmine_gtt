@@ -40,6 +40,10 @@ GET /projects/demo/issues.json?distance=!*
 While a distance filter is active, each issue in the response carries a
 `distance` attribute (meters from the filter's center point).
 
+Without a distance filter, the attribute is there when the request sorts by
+distance. It is then measured from the center of the project's geometry. It is
+missing if the project has no geometry, and in the global `/issues.json`.
+
 ### Filter by bounding box
 
 Short parameter format: `bbox==<lng1>|<lat1>|<lng2>|<lat2>` (two corners of
@@ -63,7 +67,8 @@ GET /projects/demo/issues.json?set_filter=1&f[]=bbox&op[bbox]=!&v[bbox][]=123.19
 ### Sort by distance
 
 With an active distance filter, `sort=distance` (or `sort=distance:desc`)
-orders the result by distance from the filter's center point:
+orders the result by distance from the filter's center point. Without the filter,
+it is the distance from the center of the project's geometry:
 
 ```text
 GET /projects/demo/issues.json?distance=<=100000|139.7|35.69&sort=distance

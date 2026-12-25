@@ -18,9 +18,7 @@ module RedmineGtt
           if load_geojson? || has_column?(:geom)
             Issue.load_geojson(issues)
           end
-          if center = find_center_point
-            load_distances(issues, center)
-          end
+          load_distances(issues) if load_distances?
         end
       rescue ::ActiveRecord::StatementInvalid => e
         raise ::Query::StatementInvalid.new(e.message)
@@ -45,10 +43,7 @@ module RedmineGtt
             columns << QueryColumn.new(:distance,
               # header shows the configured display unit, e.g. "Distance (km)"
               caption: -> { "#{l(:label_gtt_distance)} (#{DistanceUnit.current})" },
-              sortable: lambda{
-                lng, lat = find_center_point
-                distance_query lng, lat
-              }
+              sortable: lambda { distance_from_center }
             )
           end
 
@@ -132,9 +127,34 @@ module RedmineGtt
 
       private
 
-      def find_center_point
+      # The center of the distance filter as [lng, lat], nil without one.
+      def filter_center
         if v = values_for('distance') and v.size > 2
           v.last(2).map(&:to_f)
+        end
+      end
+
+      # Distances cost a query, so without a distance filter they are only
+      # loaded when they are asked for.
+      def load_distances?
+        filter_center || has_column?(:distance) ||
+          sort_criteria.to_a.any? { |key, _| key == 'distance' }
+      end
+
+      # SQL for the distance of an issue from the center of the distance
+      # filter, or else from the center of the project whose issues are listed
+      # (#11). Nothing is measured in lists of all projects, or when the
+      # project has no geometry.
+      def distance_from_center
+        if center = filter_center
+          distance_query(*center)
+        elsif project
+          distance_sql(Issue.send(:sanitize_sql_array, [
+            "(SELECT ST_Centroid(center.geom) FROM #{Project.table_name} center WHERE center.id = ?)",
+            project.id
+          ]))
+        else
+          Arel.sql('NULL::float')
         end
       end
 
@@ -142,20 +162,19 @@ module RedmineGtt
         # ST_MakePoint instead of ST_GeomFromText: no textual geometry to
         # assemble. sanitize_sql_array quotes the coordinates as SQL literals
         # (it does not create prepared-statement bind parameters).
-        Arel.sql(Issue.send(:sanitize_sql_array, [
-          "ST_DistanceSphere(#{Issue.table_name}.geom, ST_SetSRID(ST_MakePoint(?, ?), 4326))",
-          lng.to_f, lat.to_f
+        distance_sql(Issue.send(:sanitize_sql_array, [
+          "ST_SetSRID(ST_MakePoint(?, ?), 4326)", lng.to_f, lat.to_f
         ]))
       end
 
-      def load_distances(issues, center_point)
-        lng, lat = center_point
-        distances = Hash[
-          Issue.
-            where(id: issues.map(&:id)).
-            pluck(:id, distance_query(lng, lat))
-        ]
-        issues.each{|i| i.instance_variable_set :@distance, distances[i.id]}
+      # point_sql must be sanitized
+      def distance_sql(point_sql)
+        Arel.sql("ST_DistanceSphere(#{Issue.table_name}.geom, #{point_sql})")
+      end
+
+      def load_distances(issues)
+        distances = Issue.where(id: issues.map(&:id)).pluck(:id, distance_from_center).to_h
+        issues.each { |i| i.instance_variable_set :@distance, distances[i.id] }
       end
 
     end
