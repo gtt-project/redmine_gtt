@@ -48,6 +48,10 @@ class IssueFilterApiTest < Redmine::ApiTest::Base
     }
   }
 
+  # meters from 123.3 / 9.3 to POINT_IN and POINT_OUT
+  NEAR_DISTANCE = 3373.9
+  FAR_DISTANCE = 14168.5
+
   POLY_IN = {
     'type' => 'Feature',
     'geometry' => {
@@ -169,6 +173,66 @@ class IssueFilterApiTest < Redmine::ApiTest::Base
     assert_response :success
     assert data = JSON.parse(response.body)
     assert_equal 4, data['issues'].size
+  end
+
+
+  test 'should measure from the project center without a distance filter' do
+    # a square around 123.3 / 9.3
+    @project.update_attribute :geojson, {
+      'type' => 'Feature',
+      'geometry' => {
+        'type' => 'Polygon',
+        'coordinates' => [[[123.2, 9.2], [123.4, 9.2], [123.4, 9.4], [123.2, 9.4], [123.2, 9.2]]]
+      }
+    }.to_json
+    near = @project.issues.find 1
+    near.update_attribute :geojson, POINT_IN.to_json
+    far = @project.issues.find 2
+    far.update_attribute :geojson, POINT_OUT.to_json
+
+    issues = lambda do |params|
+      get '/projects/ecookbook/issues.json', params: { status_id: 'o' }.merge(params)
+      assert_response :success
+      JSON.parse(response.body)['issues']
+    end
+
+    # not part of the response unless asked for
+    assert issues.call({}).none? { |i| i.key?('distance') }
+
+    sorted = issues.call(sort: 'distance')
+    assert_equal [near.id, far.id], sorted.first(2).map { |i| i['id'] }
+    # SELECT ST_DistanceSphere(ST_MakePoint(123.3, 9.3), ST_MakePoint(...))
+    assert_in_delta NEAR_DISTANCE, sorted[0]['distance'], 1
+    assert_in_delta FAR_DISTANCE, sorted[1]['distance'], 1
+    # issues without a location have no distance
+    assert sorted.drop(2).none? { |i| i.key?('distance') }
+
+    # the column of the list and its exports
+    get '/projects/ecookbook/issues.csv', params: { set_filter: 1, c: %w(distance) }
+    assert_response :success
+    rows = CSV.parse(response.body, headers: true).to_h { |row| row.fields.first(2) }
+    assert_in_delta NEAR_DISTANCE, rows[near.id.to_s].to_f, 1
+    assert_in_delta FAR_DISTANCE, rows[far.id.to_s].to_f, 1
+
+    # the center of a distance filter comes first
+    filtered = issues.call(distance: '<=100000|123.269691|9.305099', sort: 'distance')
+    assert_in_delta 0, filtered[0]['distance'], 1
+  end
+
+  test 'should leave the distance empty without a center' do
+    issue = @project.issues.find 1
+    issue.update_attribute :geojson, POINT_IN.to_json
+
+    # neither the project without a geometry nor the list of all projects
+    %w(/projects/ecookbook/issues /issues).each do |path|
+      %w(distance distance:desc).each do |sort|
+        get "#{path}.json", params: { set_filter: 1, c: %w(subject distance), sort: sort }
+        assert_response :success
+        issues = JSON.parse(response.body)['issues']
+        assert issues.any?
+        assert issues.none? { |i| i.key?('distance') }
+      end
+    end
   end
 
 
