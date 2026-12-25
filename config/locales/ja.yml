@@ -22,6 +22,8 @@ ja:
 
   label_gtt: "GTT"
   label_gtt_bbox_filter: 場所
+  label_gtt_bbox_on_map: "地図の表示範囲"
+  label_gtt_bbox_selected_area: "選択した範囲"
   label_gtt_distance: 距離
   label_gtt_select_icon: アイコン選択
   label_parameters: パラメータ

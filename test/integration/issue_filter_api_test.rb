@@ -214,6 +214,22 @@ class IssueFilterApiTest < Redmine::ApiTest::Base
   end
 
 
+  test 'should accept the marker of a selected area behind the bounding box' do
+    issue_in = @project.issues.find 1
+    issue_in.update_attribute :geojson, POINT_IN.to_json
+    issue_out = @project.issues.find 2
+    issue_out.update_attribute :geojson, POINT_OUT.to_json
+
+    { '=' => issue_in, '!' => issue_out }.each do |operator, issue|
+      get '/projects/ecookbook/issues.json', params: {
+        set_filter: 1, f: %w(bbox), op: { bbox: operator }, v: { bbox: ["#{BBOX}|box"] }
+      }
+      assert_response :success
+      assert_equal [issue.id], JSON.parse(response.body)['issues'].map { |i| i['id'] }
+    end
+  end
+
+
   test 'should find polygon included in bounding box' do
 
     get '/projects/ecookbook/issues.json', params: { status_id: 'o' }

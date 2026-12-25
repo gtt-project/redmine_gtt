@@ -23,6 +23,8 @@ en:
 
   label_gtt: "GTT"
   label_gtt_bbox_filter: Location
+  label_gtt_bbox_on_map: "On map"
+  label_gtt_bbox_selected_area: "Selected area"
   label_gtt_distance: Distance
   label_gtt_select_icon: Select icon
   label_parameters: Parameters

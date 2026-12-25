@@ -1,6 +1,7 @@
 import { Map, View } from 'ol';
 import { createEmpty, extend } from 'ol/extent';
 import { transform, fromLonLat } from 'ol/proj';
+import type { Vector as VectorSource } from 'ol/source';
 
 import { getCookie, getMapSize, degreesToRadians } from '../helpers';
 
@@ -31,7 +32,7 @@ export function zoomToExtent(this: any, force: boolean = true): void {
   // make use of "vector.getSource().getExtent()"
   const features = [
     ...this.vector.getSource().getFeatures(),
-    ...(this.searchCircle?.getFeatures() ?? []),
+    ...(this.filterShapes ?? []).flatMap((source: VectorSource) => source.getFeatures()),
   ]
   if (!force && (this.filters.distance || this.filters.location) && permalink.split("/").length >= 4) {
     // Do not zoom to extent but show the previous extent stored as cookie

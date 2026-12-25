@@ -63,7 +63,8 @@ module RedmineGtt
             'bbox',
             name: l(:label_gtt_bbox_filter),
             type: :list,
-            values: [['On map', '']]
+            # filled in by the map, see bbox-row.ts
+            values: [[l(:label_gtt_bbox_on_map), ''], [l(:label_gtt_bbox_selected_area), '']]
           )
           add_available_filter(
             'distance',
@@ -109,7 +110,8 @@ module RedmineGtt
         not_in = "not " if operator == '!'
 
         # value should be ['lng1|lat1|lng2|lat2'] or 'lng1|lat1|lng2|lat2' or
-        # ['lng1','lat1','lng2','lat2']
+        # ['lng1','lat1','lng2','lat2']. Anything behind the four numbers is
+        # ignored: the issue list marks a selected area with '|box'.
         if value.is_a?(Array) && value.size == 1
           value = value.first
         end

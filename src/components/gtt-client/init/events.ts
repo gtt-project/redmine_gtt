@@ -2,7 +2,7 @@ import { ResizeObserver } from '@juggle/resize-observer';
 
 import { updatePermalinkCookie } from "../helpers";
 import { syncSpatialFilters } from "../redmine/filters";
-import { setDistanceFilter, zoomToExtent } from "../openlayers";
+import { setBoxFilter, setDistanceFilter, zoomToExtent } from "../openlayers";
 
 /**
  * Initialize event listeners for the GttClient instance.
@@ -148,11 +148,16 @@ function handleFilters(this: any): void {
     }
     // With active spatial filters, restore the view the user filtered in
     // (force=false reads the permalink cookie) instead of fitting to the
-    // result features. The search circle has to exist by then (it is part of
-    // the fit), and it has to redraw after syncSpatialFilters moved its center.
+    // result features. The filter shapes have to exist by then (they are
+    // part of the fit), and the circle has to redraw after syncSpatialFilters
+    // moved its center.
     this.map.on('moveend', syncSpatialFilters.bind(this));
     setDistanceFilter.call(this);
+    setBoxFilter.call(this);
     zoomToExtent.call(this, false);
+    // There is no moveend when the view did not change, but the filters need
+    // the view from the start
+    syncSpatialFilters.call(this);
     this.map.on('moveend', updatePermalinkCookie.bind(this));
   };
   window.addEventListener('load', () => {

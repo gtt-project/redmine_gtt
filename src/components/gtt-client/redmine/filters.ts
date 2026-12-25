@@ -1,5 +1,7 @@
 import { transform, transformExtent } from 'ol/proj';
 
+import { writeMapView } from './bbox-row';
+
 /**
  * Integration of the gtt spatial filters (distance, bbox) with Redmine's
  * issue filter UI.
@@ -202,16 +204,7 @@ export function syncSpatialFilters(this: any): void {
     if (lat) lat.value = String(center[1]);
   }
 
-  // 'On map' means "the current view" by definition, so the bbox always
-  // follows the map: in the rendered row...
-  const bboxOption = document.querySelector('select[name="v[bbox][]"] option') as HTMLOptionElement | null;
-  if (bboxOption) {
-    bboxOption.value = extentValue;
-  }
-  // ...and in the data core Redmine uses to build the row when the filter is
-  // added after the map was moved. This used to store the raw EPSG:3857
-  // extent array, which the server cannot parse (#363).
-  if (window.availableFilters?.bbox) {
-    window.availableFilters.bbox.values = [['On map', extentValue]];
-  }
+  // 'On map' means "the current view" by definition, so it always follows
+  // the map.
+  writeMapView(extentValue);
 }
