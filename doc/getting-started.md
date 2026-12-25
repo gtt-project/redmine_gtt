@@ -140,6 +140,12 @@ Inside a project, *Add filter* also offers *Distance* (from a point) and *Locati
 (inside or outside a box). The same filters work in the
 [REST API](api.md#spatial-filters-and-sorting-issues-api).
 
+The map shows the point and the search circle of a distance filter. Drag the edge of
+the circle to change the distance, or drag the point to search around another place.
+You can also type the distance. The list changes when you select *Apply*:
+
+![Distance filter](images/distance-filter.jpg)
+
 ## 6. Set your own location
 
 Users can store their own location in **My account**. The map uses the globally

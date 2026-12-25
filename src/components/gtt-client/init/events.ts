@@ -2,7 +2,7 @@ import { ResizeObserver } from '@juggle/resize-observer';
 
 import { updatePermalinkCookie } from "../helpers";
 import { syncSpatialFilters } from "../redmine/filters";
-import { zoomToExtent } from "../openlayers";
+import { setDistanceFilter, zoomToExtent } from "../openlayers";
 
 /**
  * Initialize event listeners for the GttClient instance.
@@ -22,7 +22,9 @@ export function initEventListeners(this: any): void {
  */
 function handlePostRender(this: any): void {
   this.map.once('postrender', (evt: any) => {
-    zoomToExtent.call(this, true);
+    // force=false: the first rendering can come after handleFilters restored
+    // the view of an active spatial filter, which has to stay
+    zoomToExtent.call(this, false);
   });
 }
 
@@ -135,7 +137,7 @@ function trackUserMapInteraction(this: any): void {
  * Handles map filters and load event listeners for updating the map view.
  */
 function handleFilters(this: any): void {
-  window.addEventListener('load', () => {
+  const init = () => {
     // Check for active spatial filter rows. Core Redmine 6.x builds filter
     // rows as <div id="tr_...">, so don't constrain the element type.
     if (document.querySelector('#tr_bbox')) {
@@ -146,9 +148,21 @@ function handleFilters(this: any): void {
     }
     // With active spatial filters, restore the view the user filtered in
     // (force=false reads the permalink cookie) instead of fitting to the
-    // result features.
-    zoomToExtent.call(this, false);
+    // result features. The search circle has to exist by then (it is part of
+    // the fit), and it has to redraw after syncSpatialFilters moved its center.
     this.map.on('moveend', syncSpatialFilters.bind(this));
+    setDistanceFilter.call(this);
+    zoomToExtent.call(this, false);
     this.map.on('moveend', updatePermalinkCookie.bind(this));
+  };
+  window.addEventListener('load', () => {
+    // Core builds the filter rows in a jQuery ready handler. jQuery runs
+    // those asynchronously, which can be after the load event, so queue
+    // behind them.
+    if (typeof $ !== 'undefined') {
+      $(init);
+    } else {
+      init();
+    }
   });
 }

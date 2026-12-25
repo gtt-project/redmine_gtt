@@ -27,6 +27,12 @@ export function zoomToExtent(this: any, force: boolean = true): void {
   // Without a permalink cookie there is no previous extent to restore;
   // fall through to the regular zoom-to-features logic.
   const permalink = getCookie("_redmine_gtt_permalink");
+  // Because the vector layer is set to "useSpatialIndex": false, we cannot
+  // make use of "vector.getSource().getExtent()"
+  const features = [
+    ...this.vector.getSource().getFeatures(),
+    ...(this.searchCircle?.getFeatures() ?? []),
+  ]
   if (!force && (this.filters.distance || this.filters.location) && permalink.split("/").length >= 4) {
     // Do not zoom to extent but show the previous extent stored as cookie
     const parts = permalink.split("/");
@@ -38,11 +44,9 @@ export function zoomToExtent(this: any, force: boolean = true): void {
       ],'EPSG:4326','EPSG:3857'))
       m.getView().setRotation(parseFloat(parts[3]))
     })
-  } else if (this.vector.getSource().getFeatures().length > 0) {
+  } else if (features.length > 0) {
     let extent = createEmpty()
-    // Because the vector layer is set to "useSpatialIndex": false, we cannot
-    // make use of "vector.getSource().getExtent()"
-    this.vector.getSource().getFeatures().forEach((feature: any) => {
+    features.forEach((feature: any) => {
       extend(extent, feature.getGeometry().getExtent())
     })
     this.maps.forEach((m: Map) => {
